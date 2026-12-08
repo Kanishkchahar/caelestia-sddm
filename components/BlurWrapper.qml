@@ -23,6 +23,12 @@ Item {
     property bool visibleState: true
     property url source: Qt.resolvedUrl("../assets/background")
     property var videoSourceItem: null
+    property var backgroundSourceItem: null
+    property bool liveUpdate: false
+
+    function refreshSource() {
+        sharedBgSource.scheduleUpdate();
+    }
 
     function startAnimation() {
         widthAnim.start();
@@ -53,24 +59,30 @@ Item {
             anchors.centerIn: parent
             width: blurCard.screenWidth
             height: blurCard.screenHeight
-            source: blurCard.source
+            source: blurCard.backgroundSourceItem === null ? blurCard.source : ""
+            visible: blurCard.backgroundSourceItem === null
             fillMode: Image.PreserveAspectCrop
             opacity: blurCard.visibleState ? 1 : 0
             onStatusChanged: {
-                if (status === Image.Error)
+                if (status === Image.Error && blurCard.backgroundSourceItem === null)
                     console.log("Background missing, using fallback color");
             }
+        }
 
-            ShaderEffectSource {
-                anchors.fill: parent
-                sourceItem: blurCard.videoSourceItem
-                visible: blurCard.videoSourceItem !== null
-            }
+        ShaderEffectSource {
+            id: sharedBgSource
+
+            anchors.centerIn: parent
+            width: blurCard.screenWidth
+            height: blurCard.screenHeight
+            sourceItem: blurCard.backgroundSourceItem !== null ? blurCard.backgroundSourceItem : blurCard.videoSourceItem
+            visible: sourceItem !== null
+            live: blurCard.videoSourceItem !== null || blurCard.liveUpdate
         }
 
         MultiEffect {
             anchors.fill: backgroundBlur
-            source: backgroundBlur
+            source: sharedBgSource.visible ? sharedBgSource : backgroundBlur
             blurEnabled: blurCard.blurEnabled
             blur: blurCard.blurAmount
             blurMax: 64
@@ -88,8 +100,8 @@ Item {
 
         Rectangle {
             anchors.fill: backgroundBlur
-            color: Qt.rgba(parseInt(config.background.substring(1, 3), 16) / 255, parseInt(config.background.substring(3, 5), 16) / 255, parseInt(config.background.substring(5, 7), 16) / 255, 1)
-            opacity: blurCard.visibleState ? parseFloat(config.mainCardColorOpacity) : 0
+            color: config.background || "#0d0e12"
+            opacity: blurCard.visibleState ? (isNaN(parseFloat(config.mainCardColorOpacity)) ? 0.9 : parseFloat(config.mainCardColorOpacity)) : 0
         }
 
         layer.effect: OpacityMask {

@@ -8,6 +8,8 @@ import "shapes/shapes/morph.js" as Morph
 Rectangle {
     id: passwordRoot
     color: "transparent"
+    implicitWidth: inputRect.width
+    implicitHeight: inputRect.height
 
     property alias currentSession: inputRect.currentSession
     property alias currentUser: inputRect.currentUser
@@ -55,19 +57,42 @@ Rectangle {
         property int currentSession
         anchors.horizontalCenter: parent.horizontalCenter
 
-        onIsLoadingChanged: {
-            if (!inputRect.isLoading) {
-                inputRect.width = 365;
+        color: Qt.rgba(
+            Math.min(1, Qt.color(config.subComponents).r + 0.08),
+            Math.min(1, Qt.color(config.subComponents).g + 0.08),
+            Math.min(1, Qt.color(config.subComponents).b + 0.08),
+            inputRect.buffer !== "" ? 0.64 : 0.50
+        )
+        radius: 30
+        width: (inputRect.isLoading || inputRect.buffer === "") ? 340 : 400
+        height: 54
+        scale: inputRect.buffer !== "" ? 1.02 : 1.0
+        border.width: inputRect.buffer !== "" ? 1.5 : 1
+        border.color: inputRect.buffer !== "" ? config.primary : "#34ffffff"
+        opacity: inputRect.firstInput ? 0 : inputRect.mainCardComponentsOpacity
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 24
+            anchors.rightMargin: 24
+            anchors.topMargin: 1
+            height: 1.2
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#00ffffff" }
+                GradientStop { position: 0.5; color: inputRect.buffer !== "" ? "#64ffffff" : "#40ffffff" }
+                GradientStop { position: 1.0; color: "#00ffffff" }
             }
         }
 
-        color: config.subComponents
-        radius: 30
-        width: inputRect.buffer === "" ? 300 : 365
-        height: 45
-        border.width: 1
-        border.color: inputRect.buffer !== "" ? config.secondary : "#25ffffff"
-        opacity: inputRect.firstInput ? 0 : inputRect.mainCardComponentsOpacity
+        Behavior on scale {
+            SpringAnimation {
+                spring: 4.5
+                damping: 0.48
+            }
+        }
 
         Behavior on border.color {
             ColorAnimation {
@@ -216,19 +241,7 @@ Rectangle {
             }
         }
 
-        SequentialAnimation {
-            id: pulseColorRect1
-
-            running: inputRect.isLoading
-
-            NumberAnimation {
-                target: inputRect
-                property: "width"
-                to: 300
-                duration: 300
-                easing.type: Easing.OutBack
-            }
-        }
+        // Width animation is handled declaratively via `width` + `Behavior on width`.
 
         Rectangle {
             id: inputBorders
@@ -401,7 +414,7 @@ Rectangle {
             ShapeCanvas {
                 id: shape
                 rotation: 90
-                scale: inputRect.buffer === "" ? 0.9 : 0.7
+                scale: inputRect.buffer === "" ? 0.9 : (submitMouseArea.pressed ? 0.66 : (submitMouseArea.hovered ? 0.8 : 0.7))
                 implicitWidth: inputButtonShape.height / 2 * 2.1
                 implicitHeight: inputButtonShape.height / 2 * 2.1
                 roundedPolygon: inputRect.buffer === "" ? inputButtonShape.shapeGetters[0]() : inputButtonShape.shapeGetters[1]()
@@ -440,15 +453,16 @@ Rectangle {
                 }
 
                 MouseArea {
+                    id: submitMouseArea
+                    property bool hovered: false
                     anchors.fill: parent
-                    hoverEnabled: inputRect.buffer === "" ? false : true
-                    onEntered: {
-                        shape.scale = 0.8;
-                    }
-                    onExited: {
-                        shape.scale = 0.7;
-                    }
+                    hoverEnabled: inputRect.buffer !== "" && !inputRect.isLoading
+                    cursorShape: hoverEnabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onEntered: hovered = true
+                    onExited: hovered = false
                     onClicked: {
+                        if (inputRect.buffer.length === 0 || inputRect.isLoading)
+                            return;
                         sddm.login(inputRect.currentUser, inputRect.buffer, inputRect.currentSession);
                         inputRect.isLoading = true;
                         inputRect.buffer = "";

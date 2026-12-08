@@ -1,122 +1,200 @@
 pragma ComponentBehavior: Bound
 import Qt5Compat.GraphicalEffects
 import QtQuick
-import "shapes"
-import "shapes/material-shapes.js" as MaterialShapes
+import QtQuick.Effects
 
 Item {
     id: root
 
     z: 2
 
-    /// Avatar shape: "hexagon" (Material Design blob) or "circle"
+    /// Avatar shape: "hexagon" (sleek squircle) or "circle"
     property string avatarShape: "hexagon"
-
-    // Hexagon mode properties
     property bool hovered: false
-    property int hexIndex: 0
-    property var shapeGetters: [MaterialShapes.getClamShell, MaterialShapes.getCookie6Sided]
+    signal toggleShape
+    readonly property real targetRadius: root.avatarShape === "circle" ? Math.min(width, height) / 2 : Math.min(width, height) * 0.26
 
-    // Hover interaction (switches hexagon shape on hover; no-op in circle mode)
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
         onEntered: root.hovered = true
         onExited: root.hovered = false
+        onClicked: root.toggleShape()
     }
 
-    onHoveredChanged: {
-        if (root.avatarShape !== "hexagon")
-            return;
-        if (hovered) {
-            root.hexIndex = 1;
-        } else {
-            root.hexIndex = 0;
-        }
-    }
-
-    // --- Mask sources for OpacityMask ---
-
-    // Hexagon shape (used as mask in hexagon mode)
-    ShapeCanvas {
-        id: hexMask
-        anchors.fill: parent
-        visible: root.avatarShape === "hexagon"
-        roundedPolygon: root.shapeGetters[root.hexIndex]()
-        color: "#000000"
-        clip: true
-    }
-
-    // Circular mask (used as mask in circle mode)
+    // --- Soft 3D Drop Shadow under the frosted glass backdrop ---
     Rectangle {
-        id: circleMask
+        id: shadowSource
         anchors.fill: parent
-        visible: root.avatarShape === "circle"
-        radius: Math.min(width, height) / 2
+        visible: false
+        radius: shapeMask.radius
         color: "#000000"
     }
 
-    // --- Profile picture ---
+    MultiEffect {
+        source: shadowSource
+        anchors.fill: parent
+        shadowEnabled: true
+        shadowColor: "#cc000000"
+        shadowOpacity: 0.56
+        shadowBlur: 0.7
+        shadowVerticalOffset: 10
+        z: 0
+    }
 
-    Image {
-        id: avatarImage
+    // --- Frosted Glass Backdrop Shape (stays steady on hover) ---
+    Item {
+        id: card3d
+        anchors.fill: parent
+        z: 2
 
-        property var avatarCandidates: ["../assets/avatar.jpg", "../assets/avatar.png", "../assets/avatar.face.icon", "../assets/avatar.face"]
-        property int avatarCandidateIndex: 0
+        Rectangle {
+            id: shapeMask
+            anchors.fill: parent
+            radius: root.targetRadius
+            antialiasing: true
+            clip: true
+            gradient: Gradient {
+                orientation: Gradient.Vertical
+                GradientStop {
+                    position: 0.0
+                    color: Qt.rgba(
+                        Math.min(1, Qt.color(config.secondary).r * 0.65 + 0.14),
+                        Math.min(1, Qt.color(config.secondary).g * 0.65 + 0.14),
+                        Math.min(1, Qt.color(config.secondary).b * 0.65 + 0.14),
+                        0.32
+                    )
+                }
+                GradientStop {
+                    position: 0.55
+                    color: Qt.rgba(
+                        Qt.color(config.primary).r * 0.6,
+                        Qt.color(config.primary).g * 0.6,
+                        Qt.color(config.primary).b * 0.6,
+                        0.26
+                    )
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Qt.rgba(
+                        Qt.color(config.subComponents).r,
+                        Qt.color(config.subComponents).g,
+                        Qt.color(config.subComponents).b,
+                        0.50
+                    )
+                }
+            }
 
-        function loadNextAvatar() {
-            if (avatarCandidateIndex < avatarCandidates.length) {
-                source = avatarCandidates[avatarCandidateIndex];
-                avatarCandidateIndex++;
+            Behavior on radius {
+                NumberAnimation {
+                    duration: 240
+                    easing.type: Easing.OutCubic
+                }
             }
         }
 
-        mipmap: true
-        smooth: true
-        antialiasing: true
-        anchors.fill: parent
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        layer.enabled: true
-        onStatusChanged: {
-            if (status === Image.Error)
-                retryTimer.start();
+        // macOS Top Specular Rim Highlight
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: shapeMask.radius * 0.45
+            anchors.rightMargin: shapeMask.radius * 0.45
+            anchors.topMargin: 1
+            height: 1.5
+            radius: 1
+            z: 3
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#00ffffff" }
+                GradientStop { position: 0.5; color: "#48ffffff" }
+                GradientStop { position: 1.0; color: "#00ffffff" }
+            }
         }
-        Component.onCompleted: loadNextAvatar()
 
-        Timer {
-            id: retryTimer
+        // Pop-out mask: rounded at the bottom (matching shapeMask), open at the top
+        Item {
+            id: popOutMask
+            x: 0
+            y: -48
+            width: card3d.width
+            height: card3d.height + 48
+            visible: false
 
-            interval: 0
-            onTriggered: avatarImage.loadNextAvatar()
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: parent.height - card3d.height / 2
+                color: "#000000"
+            }
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: card3d.height
+                radius: shapeMask.radius
+                color: "#000000"
+            }
         }
 
-        layer.effect: OpacityMask {
-            maskSource: root.avatarShape === "circle" ? circleMask : hexMask
+        // Cutout portrait: only this scales up on hover while the backdrop stays fixed
+        Item {
+            x: 0
+            y: -48
+            width: card3d.width
+            height: card3d.height + 48
+            z: 4
+            layer.enabled: true
+            layer.effect: OpacityMask {
+                maskSource: popOutMask
+            }
+
+            Image {
+                id: cutoutImage
+                property var avatarCandidates: ["../assets/avatar-cutout.png", "../assets/avatar.jpg", "../assets/avatar.png", "../assets/avatar.face.icon", "../assets/avatar.face"]
+                property int candidateIndex: 0
+
+                function loadNext() {
+                    if (candidateIndex < avatarCandidates.length) {
+                        source = avatarCandidates[candidateIndex];
+                        candidateIndex++;
+                    }
+                }
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                width: card3d.width * 0.92
+                height: card3d.height + 28
+                fillMode: Image.PreserveAspectFit
+                verticalAlignment: Image.AlignBottom
+                mipmap: true
+                smooth: true
+                antialiasing: true
+                asynchronous: true
+                scale: root.hovered ? 1.09 : 1.0
+                transformOrigin: Item.Bottom
+                onStatusChanged: {
+                    if (status === Image.Error)
+                        retryTimer.start();
+                }
+                Component.onCompleted: loadNext()
+
+                Timer {
+                    id: retryTimer
+                    interval: 0
+                    onTriggered: cutoutImage.loadNext()
+                }
+
+                Behavior on scale {
+                    SpringAnimation {
+                        spring: 7.5
+                        damping: 0.65
+                    }
+                }
+            }
         }
-    }
-
-    // --- High-definition outline ring ---
-    Rectangle {
-        id: circleBorder
-        anchors.fill: parent
-        visible: root.avatarShape === "circle"
-        radius: Math.min(width, height) / 2
-        color: "transparent"
-        border.width: 3
-        border.color: "#30ffffff"
-        antialiasing: true
-        z: 5
-    }
-
-    ShapeCanvas {
-        id: hexBorder
-        anchors.fill: parent
-        visible: root.avatarShape === "hexagon"
-        roundedPolygon: root.shapeGetters[root.hexIndex]()
-        color: "transparent"
-        borderWidth: 3
-        borderColor: "#30ffffff"
-        z: 5
     }
 }

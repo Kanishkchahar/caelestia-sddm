@@ -61,9 +61,11 @@ do_uninstall() {
 
     sudo rm -rf "$INSTALL_DIR"
     sudo rm -f "$CONFIG_DROPIN"
+    if [ -f /etc/sddm.conf.d/theme.conf.caelestia.bak ]; then
+        sudo mv -f /etc/sddm.conf.d/theme.conf.caelestia.bak /etc/sddm.conf.d/theme.conf
+    fi
     sudo rm -rf /var/lib/sddm/.cache/sddm-greeter-qt6
     rm -rf "$HOME/.cache/sddm-greeter-qt6"
-    rm -f "$HOME/.config/caelestia/templates/sddm-theme.conf"
     echo "✅ Caelestia SDDM uninstalled."
     exit 0
 }
@@ -98,7 +100,7 @@ do_update() {
     rm -rf "$HOME/.cache/sddm-greeter-qt6"
 
     if [ -x "$INSTALL_DIR/scripts/sync.sh" ]; then
-        sudo "$INSTALL_DIR/scripts/sync.sh" 2>/dev/null || true
+        sudo "$INSTALL_DIR/scripts/sync.sh" || echo "WARNING: sync.sh failed; using bundled defaults." >&2
     fi
 
     echo "✅ Theme files updated in $INSTALL_DIR!"
@@ -151,6 +153,7 @@ if [ "$(realpath "$WALLPAPER_PATH")" != "$(realpath "$DEFAULT_WALLPAPER")" ]; th
 else
     echo "✓ Using default wallpaper."
 fi
+cp -f "$SCRIPT_DIR/assets/background.jpg" "$SCRIPT_DIR/assets/background"
 echo ""
 
 # ── 2. Profile Picture ───────────────────────────────────
@@ -171,6 +174,7 @@ fi
 if [ "$(realpath "$AVATAR_PATH")" != "$(realpath "$DEFAULT_AVATAR")" ]; then
     echo "Copying avatar into setup..."
     cp "$AVATAR_PATH" "$SCRIPT_DIR/assets/avatar.jpg"
+    rm -f "$SCRIPT_DIR/assets/avatar-cutout.png"
     echo "✓ Avatar saved as assets/avatar.jpg"
 else
     echo "✓ Using default avatar."
@@ -286,13 +290,17 @@ sudo mkdir -p /etc/sddm.conf.d
 cat <<'EOF' | sudo tee "$CONFIG_DROPIN" >/dev/null
 [General]
 GreeterEnvironment=QML_XHR_ALLOW_FILE_READ=1,QT_QPA_PLATFORM=xcb
+Numlock=on
 
 [Theme]
 Current=caelestia
 EOF
 
-# Override any other theme.conf
+# Override any other theme.conf (backing up once for uninstall)
 if [ -f /etc/sddm.conf.d/theme.conf ]; then
+    if [ ! -f /etc/sddm.conf.d/theme.conf.caelestia.bak ]; then
+        sudo cp /etc/sddm.conf.d/theme.conf /etc/sddm.conf.d/theme.conf.caelestia.bak
+    fi
     sudo sed -i 's/^Current=.*/Current=caelestia/' /etc/sddm.conf.d/theme.conf
 fi
 echo "✓ SDDM configured"

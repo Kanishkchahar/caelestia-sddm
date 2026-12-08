@@ -27,7 +27,15 @@ Item {
     implicitHeight: 90.38
 
     Item {
-        id: logo
+        id: logoScaler
+
+        anchors.centerIn: parent
+        width: logo.designWidth
+        height: logo.designHeight
+        scale: Math.min(root.width / logo.designWidth, root.height / logo.designHeight)
+
+        Item {
+            id: logo
 
         readonly property real designWidth: 128
         readonly property real designHeight: 90.38
@@ -149,10 +157,11 @@ Item {
             }
         }
 
-        layer.effect: MultiEffect {
-            blurEnabled: true
-            blur: root.blurAmount
-            blurMax: 60
+            layer.effect: MultiEffect {
+                blurEnabled: true
+                blur: root.blurAmount
+                blurMax: 60
+            }
         }
     }
 

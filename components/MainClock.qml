@@ -48,7 +48,7 @@ Item {
             font.family: googleSansFlex.name
             font.variableAxes: root.fontAxes
             font.pixelSize: root.hourPx
-            color: Qt.lighter(config.primary, 1.6)
+            color: config.text
             text: root.ap ? Qt.formatTime(root.currentTime, "hh AP").split(" ")[0] : Qt.formatTime(root.currentTime, "hh")
 
             TextMetrics {
@@ -62,7 +62,7 @@ Item {
         Item {
             id: spacer
 
-            width: 8
+            width: 14
             height: 1
         }
 
@@ -76,7 +76,8 @@ Item {
             font.family: googleSansFlex.name
             font.variableAxes: root.fontAxes
             font.pixelSize: root.minutePx
-            color: config.secondary
+            color: Qt.lighter(config.primary, 1.45)
+            opacity: 0.85
             text: Qt.formatTime(root.currentTime, "mm")
 
             TextMetrics {

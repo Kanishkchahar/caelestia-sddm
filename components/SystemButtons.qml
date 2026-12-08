@@ -1,94 +1,179 @@
 import "."
 import QtQuick
+import QtQuick.Layouts
 
 Item {
     id: root
 
-    property real rectHeight
-    property real rectWidth
-    property real rectRadius
-    property real rectBigRadius
+    property real rectHeight: 76
+    property real rectWidth: 120
+    property real rectRadius: 24
+    property real rectBigRadius: 24
+    property int activeConfirmIndex: -1
 
     anchors.fill: parent
 
-    Rectangle {
-        id: powerBtn
+    component ActionButton: Rectangle {
+        id: btn
 
-        anchors.left: parent.left
-        anchors.top: parent.top
-        height: root.rectHeight
-        width: root.rectWidth
+        required property int index
+        required property string iconText
+        required property string labelText
+        required property string confirmText
+        property bool needsConfirm: true
+        property bool isDestructive: false
+        property bool enabledAction: true
+        signal triggered
+
+        property bool hovered: false
+        readonly property bool confirming: needsConfirm && root.activeConfirmIndex === index
+
+        Layout.fillWidth: true
+        Layout.preferredHeight: root.rectHeight
         radius: root.rectRadius
-        bottomLeftRadius: root.rectBigRadius
-        color: config.subComponents
-        clip: true
+        color: confirming
+            ? Qt.rgba(Qt.color(config.error).r, Qt.color(config.error).g, Qt.color(config.error).b, 0.28)
+            : Qt.rgba(
+                Math.min(1, Qt.color(config.subComponents).r + (hovered ? 0.14 : 0.08)),
+                Math.min(1, Qt.color(config.subComponents).g + (hovered ? 0.14 : 0.08)),
+                Math.min(1, Qt.color(config.subComponents).b + (hovered ? 0.14 : 0.08)),
+                hovered ? 0.62 : 0.48
+            )
         border.width: 1
-        border.color: "#1affffff"
-
-        MaterialIcon {
-            id: powerIcon
-
-            property bool hovered: false
-
-            anchors.centerIn: parent
-            text: "\ue8ac"
-            color: config.secondary
-            pointSize: 48
+        border.color: confirming
+            ? config.error
+            : hovered
+                ? "#64ffffff"
+                : "#32ffffff"
+        opacity: enabledAction ? 1.0 : 0.45
+        scale: btnMouse.pressed && enabledAction ? 0.96 : (hovered && enabledAction ? 1.03 : 1.0)
+        clip: true
+        transform: Translate {
+            y: btn.hovered && btn.enabledAction ? -2 : 0
+            Behavior on y { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         }
 
-        LayerState {
-            anchors.fill: parent
-            parentWidth: powerBtn.width
-            parentHeight: powerBtn.height
-            parentRadius: powerBtn.radius
-            onClicked: {
-                sddm.powerOff();
+        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on border.color { ColorAnimation { duration: 120 } }
+        Behavior on scale { SpringAnimation { spring: 6.5; damping: 0.85 } }
+
+        // Top Specular Rim Highlight
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            anchors.topMargin: 1
+            height: 1.2
+            visible: !btn.confirming
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#00ffffff" }
+                GradientStop { position: 0.5; color: btn.hovered ? "#72ffffff" : "#40ffffff" }
+                GradientStop { position: 1.0; color: "#00ffffff" }
             }
         }
 
-        Behavior on color {
-            ColorAnimation {
-                duration: 200
+        Timer {
+            id: confirmTimer
+            interval: 3000
+            onTriggered: {
+                if (root.activeConfirmIndex === btn.index)
+                    root.activeConfirmIndex = -1;
+            }
+        }
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 4
+            visible: !btn.confirming
+
+            MaterialIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: btn.iconText
+                color: btn.isDestructive && btn.hovered ? config.error : config.secondary
+                pointSize: 20
+
+                Behavior on color { ColorAnimation { duration: 180 } }
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: btn.labelText
+                color: config.text
+                opacity: 0.9
+                font.family: "Rubik"
+                font.pixelSize: 13
+                font.weight: Font.Medium
+            }
+        }
+
+        Text {
+            anchors.centerIn: parent
+            width: parent.width - 16
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: btn.confirmText
+            color: config.error
+            font.family: "Rubik"
+            font.pixelSize: 12
+            font.weight: Font.Medium
+            visible: btn.confirming
+        }
+
+        MouseArea {
+            id: btnMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: btn.enabledAction
+            cursorShape: btn.enabledAction ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onEntered: btn.hovered = true
+            onExited: btn.hovered = false
+            onClicked: {
+                if (!btn.needsConfirm || btn.confirming) {
+                    confirmTimer.stop();
+                    root.activeConfirmIndex = -1;
+                    btn.triggered();
+                } else {
+                    root.activeConfirmIndex = btn.index;
+                    confirmTimer.restart();
+                }
             }
         }
     }
 
-    Rectangle {
-        id: rebootBtn
+    RowLayout {
+        anchors.fill: parent
+        spacing: 12
 
-        anchors.right: parent.right
-        anchors.top: parent.top
-        height: root.rectHeight
-        width: root.rectWidth
-        radius: root.rectRadius
-        color: config.subComponents
-        clip: true
-        border.width: 1
-        border.color: "#1affffff"
-
-        MaterialIcon {
-            id: restartIcon
-
-            anchors.centerIn: parent
-            text: "\ue863"
-            color: config.secondary
-            pointSize: 48
+        ActionButton {
+            index: 0
+            iconText: "\uef44"
+            labelText: "Sleep"
+            confirmText: "Sleep"
+            needsConfirm: false
+            enabledAction: typeof sddm !== "undefined" ? sddm.canSuspend : true
+            onTriggered: sddm.suspend()
         }
 
-        LayerState {
-            anchors.fill: parent
-            parentWidth: rebootBtn.width
-            parentHeight: rebootBtn.height
-            parentRadius: rebootBtn.radius
-            onClicked: {
-                sddm.reboot();
-            }
+        ActionButton {
+            index: 1
+            iconText: "\ue863"
+            labelText: "Reboot"
+            confirmText: "Confirm\nreboot"
+            needsConfirm: true
+            onTriggered: sddm.reboot()
         }
 
-        Behavior on color {
-            ColorAnimation {
-                duration: 200
-            }
+        ActionButton {
+            index: 2
+            iconText: "\ue8ac"
+            labelText: "Power"
+            confirmText: "Confirm\npower off"
+            needsConfirm: true
+            isDestructive: true
+            onTriggered: sddm.powerOff()
         }
     }
 }

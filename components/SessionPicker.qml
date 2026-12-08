@@ -9,16 +9,26 @@ Item {
     property var items: []
     property int selectedIndex: 0
     property string currentText
-    Component.onCompleted: {
-        root.currentText = sessionArray.sessions[root.selectedIndex].name;
+    Component.onCompleted: syncSessions()
+
+    function syncSessions() {
         const arr = [];
         for (let i = 0; i < sessionArray.sessions.length; i++) {
             arr.push(sessionArray.sessions[i].name);
         }
         root.items = arr;
+        if (arr.length > 0) {
+            const idx = Math.max(0, Math.min(root.selectedIndex, arr.length - 1));
+            root.currentText = arr[idx];
+        } else {
+            root.currentText = "";
+        }
     }
+
     onSelectedIndexChanged: {
-        root.currentText = sessionArray.sessions[root.selectedIndex].name;
+        if (root.items.length > 0 && root.selectedIndex >= 0 && root.selectedIndex < root.items.length) {
+            root.currentText = root.items[root.selectedIndex];
+        }
     }
 
     width: labelRect.width + expandBtn.width
@@ -55,9 +65,32 @@ Item {
         bottomLeftRadius: height / 2
         topRightRadius: 5
         bottomRightRadius: 5
-        color: config.subComponents
+        color: Qt.rgba(
+            Math.min(1, Qt.color(config.subComponents).r + 0.08),
+            Math.min(1, Qt.color(config.subComponents).g + 0.08),
+            Math.min(1, Qt.color(config.subComponents).b + 0.08),
+            0.50
+        )
+        border.width: 1
+        border.color: "#32ffffff"
 
         width: 210
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 16
+            anchors.rightMargin: 8
+            anchors.topMargin: 1
+            height: 1.2
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#00ffffff" }
+                GradientStop { position: 0.5; color: "#42ffffff" }
+                GradientStop { position: 1.0; color: "#00ffffff" }
+            }
+        }
 
         Row {
             id: labelRow
@@ -219,8 +252,7 @@ Item {
                 width: parent.width
                 height: 32
                 radius: 4
-                color: index === ListView.view.currentIndex ? config.primary : "transparent"
-                opacity: index === ListView.view.currentIndex ? 0.2 : 1
+                color: index === ListView.view.currentIndex ? Qt.rgba(Qt.color(config.primary).r, Qt.color(config.primary).g, Qt.color(config.primary).b, 0.25) : "transparent"
 
                 Behavior on color {
                     ColorAnimation {
@@ -255,9 +287,13 @@ Item {
     MouseArea {
         id: dismissArea
 
-        anchors.fill: root
+        x: -2000
+        y: -2000
+        width: 4000
+        height: 4000
         z: -1
         enabled: root.expanded
+        visible: root.expanded
         onClicked: root.expanded = false
     }
 }

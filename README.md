@@ -1,6 +1,6 @@
 # Caelestia SDDM
 
-A clean, modern, and lightweight SDDM login screen theme with custom wallpaper, avatar integration, and adaptive high-resolution display scaling.
+A modern, macOS-inspired frosted glass SDDM login theme with a 3D pop-out avatar, bento dashboard widgets, fluid spring animations, and adaptive HiDPI scaling.
 
 ![Preview](preview.jpg)
 
@@ -8,12 +8,16 @@ A clean, modern, and lightweight SDDM login screen theme with custom wallpaper, 
 
 ## ✨ Features
 
-- **Direct Login:** Lands directly on the password interface ready for typing with zero splash screen delays.
-- **Adaptive HiDPI Scaling:** Responsive card scaling that automatically looks balanced on 1080p, 1440p, and 4K displays.
-- **System Fetch Widget:** Built-in `caelestiafetch.sh` widget displaying your session, username, OS, and hostname.
-- **Clock & Dynamic Quotes:** Clean digital clock with date, alongside inspirational quotes and offline dino widget.
-- **Custom Wallpaper & Avatar:** Easy interactive setup for custom backgrounds and profile photos.
-- **Power Controls:** Integrated shutdown and reboot buttons.
+- **macOS Frosted Glass Bento UI:** Layered vibrancy gradients, top specular rim highlights, and responsive spring hover animations across every widget.
+- **3D Pop-Out Avatar:** Transparent cutout portrait popping out of a frosted squircle/circle backdrop (`assets/avatar-cutout.png`, with automatic fallback to `avatar.jpg`). Click the avatar or quick toggle to switch between **Squircle** and **Circle**.
+- **Hero Clock & Date:** Variable-font clock with dynamic greeting (`GOOD MORNING/AFTERNOON/EVENING/NIGHT`), live seconds, and click-to-toggle `12H / 24H` mode.
+- **4-Corner Bento Widgets:**
+  - **Top-Left:** System status pill (hostname, clickable keyboard layout switcher, live `CAPS` indicator) + **Year Progress** card.
+  - **Bottom-Left:** Interactive **Calendar** (month navigation + date selection) + **`caelestiafetch.sh`** (WM, user, OS, hostname, and interactive theme palette inspector).
+  - **Top-Right:** Clickable **Keyboard Hints** pill (`Enter`, `Esc`, `↑↓`) + **Analog & Digital Clock** card.
+  - **Bottom-Right:** **Quick Controls** (day progress bar + `12H/24H`, `Blur`, `Pulse` cascading wave, and `Squircle/Circle` toggles), **Dynamic Quotes** (`config/quotes.json` with smooth crossfade), and **Power Dock** (`Sleep`, `Reboot`, `Power` with 2-step confirmation).
+- **Direct Login & Adaptive HiDPI Scaling:** Ready for typing immediately on load and scales cleanly across 1080p, 1440p, and 4K displays (`layout=bento` or `layout=minimal`).
+- **Custom Wallpaper, Video & Avatar:** Supports static wallpapers, optional video backgrounds (`backgroundVideoEnabled=true`), and interactive setup via `./install.sh`.
 
 ---
 
@@ -57,7 +61,7 @@ Test the theme in a preview window anytime:
 
 After installation, customize your setup anytime:
 
-- **Card Size / Scaling:** Edit `cardScale` in `theme.conf` (e.g. `1.18` default, adjust higher or lower to taste)
+- **Card Size / Scaling:** Edit `cardScale` in `theme.conf` (e.g. `1.0` default, adjust higher or lower to taste)
 - **Wallpaper:** Replace `assets/background.jpg` or re-run `./install.sh`
 - **Avatar:** Replace `assets/avatar.jpg` or re-run `./install.sh`
 - **Colors & Blur:** Tweak blur amounts, opacities, and palette colors in `theme.conf`

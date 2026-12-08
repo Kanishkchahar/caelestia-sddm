@@ -182,5 +182,25 @@
     {
         "text": "Life is draining, just gotta make the best of it.",
         "author": "Evertiro"
+    },
+    {
+        "text": "Simplicity is the ultimate sophistication.",
+        "author": "Leonardo da Vinci"
+    },
+    {
+        "text": "Talk is cheap. Show me the code.",
+        "author": "Linus Torvalds"
+    },
+    {
+        "text": "First, solve the problem. Then, write the code.",
+        "author": "John Johnson"
+    },
+    {
+        "text": "Make it work, make it right, make it fast.",
+        "author": "Kent Beck"
+    },
+    {
+        "text": "In the middle of difficulty lies opportunity.",
+        "author": "Albert Einstein"
     }
 ]
