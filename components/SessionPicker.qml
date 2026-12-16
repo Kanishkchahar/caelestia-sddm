@@ -111,7 +111,9 @@ Item {
             Text {
                 id: labelText
 
+                renderType: Text.QtRendering
                 anchors.verticalCenter: parent.verticalCenter
+                width: labelRect.width - 52
                 text: root.currentText
                 color: config.text
                 font.pixelSize: 14
@@ -125,9 +127,10 @@ Item {
             parentWidth: labelRect.width
             parentHeight: labelRect.height
             parentRadius: labelRect.radius
-            disabled: true
+            disabled: false
             topRightradius: labelRect.topRightRadius
             bottomRightradius: labelRect.bottomRightRadius
+            onClicked: root.expanded = !root.expanded
         }
     }
 
@@ -198,37 +201,40 @@ Item {
     Rectangle {
         id: menuRect
 
-        visible: root.expanded
-        color: config.subComponents
-        radius: 8
-        border.color: config.outline
+        visible: opacity > 0
+        color: Qt.rgba(
+            Math.min(1, Qt.color(config.subComponents).r + 0.06),
+            Math.min(1, Qt.color(config.subComponents).g + 0.06),
+            Math.min(1, Qt.color(config.subComponents).b + 0.06),
+            0.92
+        )
+        radius: 18
+        border.color: "#38ffffff"
         border.width: 1
 
         anchors.top: labelRect.bottom
-        anchors.topMargin: 4
-        anchors.left: labelRect.left
-        anchors.leftMargin: -10
-        width: 260
-        height: Math.min(200, root.count * 36)
+        anchors.topMargin: 6
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.max(260, root.width)
+        height: Math.min(220, root.count * 36 + 12)
 
         clip: true
 
         opacity: root.expanded ? 1 : 0
         transform: Translate {
-            y: root.expanded ? 0 : -10
+            y: root.expanded ? 0 : -8
+            Behavior on y {
+                NumberAnimation {
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
 
         Behavior on opacity {
             NumberAnimation {
-                duration: 150
-                easing.type: Easing.InOutCubic
-            }
-        }
-
-        Behavior on y {
-            NumberAnimation {
-                duration: 150
-                easing.type: Easing.InOutCubic
+                duration: 160
+                easing.type: Easing.OutCubic
             }
         }
 
@@ -236,33 +242,39 @@ Item {
             id: sessionList
 
             anchors.fill: parent
-            anchors.margins: 4
+            anchors.margins: 6
+            spacing: 2
             model: root.items
             currentIndex: root.selectedIndex
             clip: true
             boundsBehavior: ListView.StopAtBounds
-            contentHeight: root.count * 32
-            implicitHeight: contentHeight
 
             delegate: Rectangle {
                 id: delegateItem
 
                 required property int index
+                property bool hovered: false
+                readonly property bool isSelected: index === ListView.view.currentIndex
 
-                width: parent.width
-                height: 32
-                radius: 4
-                color: index === ListView.view.currentIndex ? Qt.rgba(Qt.color(config.primary).r, Qt.color(config.primary).g, Qt.color(config.primary).b, 0.25) : "transparent"
+                width: sessionList.width
+                height: 34
+                radius: 12
+                color: isSelected
+                    ? Qt.rgba(Qt.color(config.primary).r, Qt.color(config.primary).g, Qt.color(config.primary).b, hovered ? 0.42 : 0.30)
+                    : (hovered ? Qt.rgba(1, 1, 1, 0.09) : "transparent")
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: 100
+                        duration: 120
                     }
                 }
 
                 MouseArea {
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: delegateItem.hovered = true
+                    onExited: delegateItem.hovered = false
                     onClicked: {
                         root.selectedIndex = delegateItem.index;
                         root.currentText = root.items[delegateItem.index];
@@ -271,29 +283,32 @@ Item {
                 }
 
                 Text {
-                    anchors.centerIn: parent
+                    renderType: Text.QtRendering
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.right: checkIcon.left
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 8
                     text: root.items[delegateItem.index]
-                    color: config.text
+                    color: delegateItem.isSelected ? config.text : Qt.rgba(Qt.color(config.text).r, Qt.color(config.text).g, Qt.color(config.text).b, 0.85)
                     font.pixelSize: 13
                     font.family: "Rubik"
+                    font.weight: delegateItem.isSelected ? Font.Medium : Font.Normal
                     elide: Text.ElideRight
-                    leftPadding: 4
-                    rightPadding: 4
+                }
+
+                Text {
+                    id: checkIcon
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    visible: delegateItem.isSelected
+                    font.family: "Material Symbols Rounded"
+                    font.pointSize: 15
+                    text: "\ue5ca"
+                    color: config.secondary
                 }
             }
         }
-    }
-
-    MouseArea {
-        id: dismissArea
-
-        x: -2000
-        y: -2000
-        width: 4000
-        height: 4000
-        z: -1
-        enabled: root.expanded
-        visible: root.expanded
-        onClicked: root.expanded = false
     }
 }

@@ -19,123 +19,132 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 20
-        spacing: 8
+        anchors.margins: 18
+        spacing: 10
 
-        // Title Bar
+        // Modern Window Header
         RowLayout {
-            spacing: 12
-            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+            Layout.fillWidth: true
+            spacing: 8
+
+            Row {
+                spacing: 6
+                Layout.alignment: Qt.AlignVCenter
+
+                Rectangle { width: 9; height: 9; radius: 4.5; color: config.error; opacity: 0.85 }
+                Rectangle { width: 9; height: 9; radius: 4.5; color: config.secondary; opacity: 0.85 }
+                Rectangle { width: 9; height: 9; radius: 4.5; color: config.primary; opacity: 0.85 }
+            }
+
+            Item { Layout.fillWidth: true }
 
             Rectangle {
-                id: termBadge
-                property bool hovered: false
-                width: 32
-                height: 32
-                radius: 10
-                color: config.secondary
+                implicitWidth: titleText.implicitWidth + 16
+                implicitHeight: 22
+                radius: 11
+                color: Qt.rgba(1, 1, 1, 0.06)
                 border.width: 1
-                border.color: hovered ? "#60ffffff" : "#25ffffff"
-                scale: hovered ? 1.08 : 1.0
-
-                Behavior on scale { SpringAnimation { spring: 5.0; damping: 0.55 } }
+                border.color: "#1cffffff"
 
                 Text {
-                    renderType: Text.NativeRendering
+                    id: titleText
+                    renderType: Text.QtRendering
                     anchors.centerIn: parent
-                    color: config.background
-                    text: ">"
+                    text: "caelestiafetch"
+                    color: config.secondary
                     font.family: "CaskaydiaCove NF"
-                    font.pointSize: 14
+                    font.pixelSize: 11
                     font.bold: true
                 }
-
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onEntered: termBadge.hovered = true
-                    onExited: termBadge.hovered = false
-                }
-            }
-
-            Text {
-                renderType: Text.NativeRendering
-                color: config.text
-                text: "caelestiafetch.sh"
-                font.family: "CaskaydiaCove NF"
-                font.pointSize: 13
-                Layout.alignment: Qt.AlignVCenter
             }
         }
 
-        Item {
-            Layout.fillHeight: true
-        }
+        Item { Layout.fillHeight: true }
 
         // Logo & Specs
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 24
+            spacing: 20
 
             Logo {
                 skipIntroAnimation: root.firstInput
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: 108
-                Layout.preferredHeight: 76
+                Layout.preferredWidth: 100
+                Layout.preferredHeight: 72
             }
 
-            RowLayout {
-                spacing: 8
+            ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
+                spacing: 6
 
-                Text {
-                    renderType: Text.NativeRendering
-                    text: "WM     :\nUSER   :\nOS     :\nHOST   :"
-                    color: config.secondary
-                    font.pixelSize: 15
-                    font.family: "CaskaydiaCove NF"
-                    lineHeight: 26
-                    lineHeightMode: Text.FixedHeight
-                }
+                Repeater {
+                    model: [
+                        { icon: "\ue9b0", label: "WM", val: root.session },
+                        { icon: "\ue7fd", label: "USER", val: root.currentUser },
+                        { icon: "\ue30a", label: "OS", val: root.os },
+                        { icon: "\ue894", label: "HOST", val: root.host }
+                    ]
 
-                Text {
-                    renderType: Text.NativeRendering
-                    text: root.session + "\n" + root.currentUser + "\n" + root.os + "\n" + root.host
-                    color: config.text
-                    font.bold: true
-                    font.pixelSize: 15
-                    font.family: "CaskaydiaCove NF"
-                    lineHeight: 26
-                    lineHeightMode: Text.FixedHeight
+                    RowLayout {
+                        required property var modelData
+                        spacing: 8
+
+                        MaterialIcon {
+                            text: modelData.icon
+                            color: config.secondary
+                            opacity: 0.85
+                            pointSize: 13
+                        }
+
+                        Text {
+                            renderType: Text.QtRendering
+                            text: modelData.label
+                            color: config.secondary
+                            opacity: 0.72
+                            font.family: "CaskaydiaCove NF"
+                            font.pixelSize: 12
+                            Layout.preferredWidth: 38
+                        }
+
+                        Text {
+                            renderType: Text.QtRendering
+                            text: modelData.val
+                            color: config.text
+                            font.family: "CaskaydiaCove NF"
+                            font.pixelSize: 13
+                            font.bold: true
+                            elide: Text.ElideRight
+                            Layout.maximumWidth: 110
+                        }
+                    }
                 }
             }
         }
 
-        Item {
-            Layout.fillHeight: true
-        }
+        Item { Layout.fillHeight: true }
 
-        // Color Dots + Swatch Inspector
+        // Color Palette Bar
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 6
 
             Text {
+                renderType: Text.QtRendering
                 Layout.alignment: Qt.AlignHCenter
-                text: root.hoveredSwatchHex !== "" ? (root.hoveredSwatchName + "  " + root.hoveredSwatchHex) : "theme palette"
+                text: root.hoveredSwatchHex !== "" ? (root.hoveredSwatchName + "  •  " + root.hoveredSwatchHex) : "THEME PALETTE"
                 color: config.text
-                opacity: root.hoveredSwatchHex !== "" ? 0.85 : 0.38
+                opacity: root.hoveredSwatchHex !== "" ? 0.90 : 0.45
                 font.family: "CaskaydiaCove NF"
-                font.pixelSize: 11
-                font.letterSpacing: 0.6
+                font.pixelSize: 10
+                font.letterSpacing: 1.0
 
                 Behavior on opacity { NumberAnimation { duration: 150 } }
             }
 
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: dotsRow.implicitWidth + 16
-                implicitHeight: dotsRow.implicitHeight + 16
+                implicitWidth: dotsRow.implicitWidth + 18
+                implicitHeight: dotsRow.implicitHeight + 12
                 radius: 16
                 color: Qt.rgba(1, 1, 1, 0.04)
                 border.width: 1
@@ -144,7 +153,7 @@ Item {
                 RowLayout {
                     id: dotsRow
                     anchors.centerIn: parent
-                    spacing: 10
+                    spacing: 9
 
                     Repeater {
                         model: [
@@ -153,7 +162,7 @@ Item {
                             { name: "text", hex: config.text },
                             { name: "surface", hex: config.textDark },
                             { name: "accent", hex: config.secondary },
-                            { name: "success", hex: config.onSuccess },
+                            { name: "success", hex: Qt.lighter(config.onSuccess, 3.4) },
                             { name: "muted", hex: config.inverseOnSurface }
                         ]
 
@@ -161,13 +170,13 @@ Item {
                             id: swatchRect
                             required property var modelData
                             property bool hovered: false
-                            width: 24
-                            height: 24
+                            width: 20
+                            height: 20
+                            radius: 10
                             color: modelData.hex
-                            radius: 8
                             border.width: 1
-                            border.color: swatchRect.hovered ? "#70ffffff" : "#25ffffff"
-                            scale: swatchRect.hovered ? 1.18 : 1.0
+                            border.color: swatchRect.hovered ? "#90ffffff" : "#30ffffff"
+                            scale: swatchRect.hovered ? 1.22 : 1.0
 
                             Behavior on scale {
                                 NumberAnimation {
@@ -196,10 +205,6 @@ Item {
                     }
                 }
             }
-        }
-
-        Item {
-            height: 10
         }
     }
 }

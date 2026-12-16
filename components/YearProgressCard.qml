@@ -18,6 +18,7 @@ Item {
     readonly property real yearProgress: Math.min(1.0, dayOfYear / totalDaysInYear)
     readonly property int yearPercent: Math.round(yearProgress * 100)
     readonly property int weekOfYear: Math.max(1, Math.ceil(dayOfYear / 7))
+    readonly property int daysLeft: Math.max(0, totalDaysInYear - dayOfYear)
 
     ColumnLayout {
         anchors.fill: parent
@@ -26,86 +27,70 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
+            spacing: 10
 
-            MaterialIcon {
-                text: "\ue8df"
-                color: config.secondary
-                pointSize: 16
-            }
-
-            Text {
-                text: "YEAR " + root.currentYear
-                color: config.secondary
-                font.family: "CaskaydiaCove NF"
-                font.pixelSize: 11
-                font.bold: true
-                font.letterSpacing: 1.2
-            }
-
-            Item { Layout.fillWidth: true }
-
-            Rectangle {
-                implicitWidth: weekText.implicitWidth + 14
-                implicitHeight: 22
-                radius: 8
-                color: Qt.rgba(1, 1, 1, 0.06)
-                border.width: 1
-                border.color: "#1effffff"
-
-                Text {
-                    id: weekText
-                    anchors.centerIn: parent
-                    text: "W" + root.weekOfYear + "  •  D" + root.dayOfYear + "/" + root.totalDaysInYear
-                    color: config.text
-                    opacity: 0.85
-                    font.family: "CaskaydiaCove NF"
-                    font.pixelSize: 10
-                    font.bold: true
-                }
-            }
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 5
-
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
+                spacing: 3
+
+                RowLayout {
+                    spacing: 6
+
+                    MaterialIcon {
+                        text: "\ue8df"
+                        color: config.secondary
+                        pointSize: 15
+                    }
+
+                    Text {
+                        text: "YEAR " + root.currentYear
+                        color: config.secondary
+                        font.family: "CaskaydiaCove NF"
+                        font.pixelSize: 11
+                        font.bold: true
+                        font.letterSpacing: 1.4
+                    }
+                }
 
                 Text {
-                    text: (root.totalDaysInYear - root.dayOfYear) + " days remaining"
+                    text: "W" + root.weekOfYear + "  •  " + root.daysLeft + "d left"
                     color: config.text
                     opacity: 0.72
                     font.family: "Rubik"
-                    font.pixelSize: 11
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text {
-                    text: root.yearPercent + "%"
-                    color: config.secondary
-                    font.family: "CaskaydiaCove NF"
                     font.pixelSize: 12
-                    font.bold: true
                 }
             }
 
+            Text {
+                text: root.yearPercent + "%"
+                color: config.text
+                font.family: "CaskaydiaCove NF"
+                font.pixelSize: 26
+                font.bold: true
+            }
+        }
+
+        // Sleek progress track with glowing tip
+        Rectangle {
+            Layout.fillWidth: true
+            height: 8
+            radius: 4
+            color: Qt.rgba(1, 1, 1, 0.08)
+            border.width: 1
+            border.color: "#14ffffff"
+
             Rectangle {
-                Layout.fillWidth: true
-                height: 7
-                radius: 3.5
-                color: Qt.rgba(1, 1, 1, 0.08)
+                width: Math.max(8, parent.width * root.yearProgress)
+                height: parent.height
+                radius: 4
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: config.primary }
+                    GradientStop { position: 1.0; color: config.secondary }
+                }
 
-                Rectangle {
-                    width: Math.max(7, parent.width * root.yearProgress)
-                    height: parent.height
-                    radius: 3.5
-                    color: config.secondary
-
-                    Behavior on width {
-                        NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
-                    }
+                Behavior on width {
+                    NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
                 }
             }
         }

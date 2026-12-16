@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import Qt5Compat.GraphicalEffects
 import QtQuick
-import QtQuick.Effects
 
 Item {
     id: root
@@ -11,6 +10,7 @@ Item {
     /// Avatar shape: "hexagon" (sleek squircle) or "circle"
     property string avatarShape: "hexagon"
     property bool hovered: false
+    property bool isLoading: false
     signal toggleShape
     readonly property real targetRadius: root.avatarShape === "circle" ? Math.min(width, height) / 2 : Math.min(width, height) * 0.26
 
@@ -21,26 +21,6 @@ Item {
         onEntered: root.hovered = true
         onExited: root.hovered = false
         onClicked: root.toggleShape()
-    }
-
-    // --- Soft 3D Drop Shadow under the frosted glass backdrop ---
-    Rectangle {
-        id: shadowSource
-        anchors.fill: parent
-        visible: false
-        radius: shapeMask.radius
-        color: "#000000"
-    }
-
-    MultiEffect {
-        source: shadowSource
-        anchors.fill: parent
-        shadowEnabled: true
-        shadowColor: "#cc000000"
-        shadowOpacity: 0.56
-        shadowBlur: 0.7
-        shadowVerticalOffset: 10
-        z: 0
     }
 
     // --- Frosted Glass Backdrop Shape (stays steady on hover) ---
@@ -55,6 +35,26 @@ Item {
             radius: root.targetRadius
             antialiasing: true
             clip: true
+            border.width: root.isLoading ? 2.5 : 1.2
+            border.color: root.isLoading ? config.primary : (root.hovered ? "#b8ffffff" : "#58ffffff")
+
+            // Inner subtle glass bezel
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 4
+                radius: Math.max(0, shapeMask.radius - 4)
+                color: "transparent"
+                border.width: 1
+                border.color: "#22ffffff"
+                z: 4
+            }
+
+            SequentialAnimation on opacity {
+                running: root.isLoading
+                loops: Animation.Infinite
+                NumberAnimation { from: 1.0; to: 0.72; duration: 650; easing.type: Easing.InOutSine }
+                NumberAnimation { from: 0.72; to: 1.0; duration: 650; easing.type: Easing.InOutSine }
+            }
             gradient: Gradient {
                 orientation: Gradient.Vertical
                 GradientStop {
@@ -92,9 +92,13 @@ Item {
                     easing.type: Easing.OutCubic
                 }
             }
+
+            Behavior on border.color {
+                ColorAnimation { duration: 220 }
+            }
         }
 
-        // macOS Top Specular Rim Highlight
+        // Fine cyan rim highlight
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
@@ -108,7 +112,7 @@ Item {
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0.0; color: "#00ffffff" }
-                GradientStop { position: 0.5; color: "#48ffffff" }
+                GradientStop { position: 0.5; color: "#70ffffff" }
                 GradientStop { position: 1.0; color: "#00ffffff" }
             }
         }

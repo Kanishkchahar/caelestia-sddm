@@ -44,7 +44,7 @@ Item {
 
             y: -root.calcTopOff(hourMetrics)
 
-            renderType: Text.NativeRendering
+            renderType: Text.QtRendering
             font.family: googleSansFlex.name
             font.variableAxes: root.fontAxes
             font.pixelSize: root.hourPx
@@ -72,7 +72,7 @@ Item {
             x: hourText.implicitWidth + spacer.width
             y: -root.calcTopOff(minuteMetrics)
 
-            renderType: Text.NativeRendering
+            renderType: Text.QtRendering
             font.family: googleSansFlex.name
             font.variableAxes: root.fontAxes
             font.pixelSize: root.minutePx
@@ -110,7 +110,7 @@ Item {
                     y: -root.calcTopOff(apMetrics)
                 }
 
-                renderType: Text.NativeRendering
+                renderType: Text.QtRendering
                 font.family: googleSansFlex.name
                 font.variableAxes: root.fontAxes
                 font.pixelSize: root.apPx
@@ -125,13 +125,6 @@ Item {
                 }
             }
         }
-    }
-
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: root.currentTime = new Date()
     }
 
     Behavior on opacity {

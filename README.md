@@ -1,6 +1,6 @@
 # Caelestia SDDM
 
-A modern, macOS-inspired frosted glass SDDM login theme with a 3D pop-out avatar, bento dashboard widgets, fluid spring animations, and adaptive HiDPI scaling.
+A modern, Hyprland-inspired frosted-glass SDDM login theme with neutral translucent panels, subtle white outlines, a 3D pop-out avatar, floating dashboard widgets, fluid spring animations, and adaptive HiDPI scaling.
 
 ![Preview](preview.jpg)
 
@@ -8,7 +8,7 @@ A modern, macOS-inspired frosted glass SDDM login theme with a 3D pop-out avatar
 
 ## ✨ Features
 
-- **macOS Frosted Glass Bento UI:** Layered vibrancy gradients, top specular rim highlights, and responsive spring hover animations across every widget.
+- **Hyprland-Inspired Glass UI:** Blurred, neutral translucent panels that pick up the wallpaper colors, with subtle white outlines and responsive spring hover animations.
 - **3D Pop-Out Avatar:** Transparent cutout portrait popping out of a frosted squircle/circle backdrop (`assets/avatar-cutout.png`, with automatic fallback to `avatar.jpg`). Click the avatar or quick toggle to switch between **Squircle** and **Circle**.
 - **Hero Clock & Date:** Variable-font clock with dynamic greeting (`GOOD MORNING/AFTERNOON/EVENING/NIGHT`), live seconds, and click-to-toggle `12H / 24H` mode.
 - **4-Corner Bento Widgets:**

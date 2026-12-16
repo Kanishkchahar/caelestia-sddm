@@ -6,22 +6,13 @@ import QtQuick.Layouts
 Item {
     id: root
 
-    required property date currentTime
     required property bool apEnabled
-    required property bool blurEnabled
-    required property bool pulseRunning
-    required property string avatarShape
+    required property bool zenActive
+    required property bool bgDimmed
 
     signal toggleAp
-    signal toggleBlur
-    signal triggerPulse
-    signal toggleAvatarShape
-
-    readonly property real dayProgress: {
-        const mins = currentTime.getHours() * 60 + currentTime.getMinutes();
-        return Math.max(0.01, Math.min(1.0, mins / 1440.0));
-    }
-    readonly property int dayPercent: Math.round(dayProgress * 100)
+    signal toggleZen
+    signal toggleBgDim
 
     component QuickTile: Rectangle {
         id: tile
@@ -60,13 +51,14 @@ Item {
             }
 
             Text {
+                renderType: Text.QtRendering
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: tile.labelText
                 color: config.text
                 opacity: tile.active ? 0.95 : 0.65
-                font.family: "CaskaydiaCove NF"
-                font.pixelSize: 10
-                font.bold: tile.active
+                font.family: "Rubik"
+                font.pixelSize: 12
+                font.weight: tile.active ? Font.Medium : Font.Normal
             }
         }
 
@@ -83,56 +75,8 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 18
-        spacing: 12
-
-        // Day Progress Bar
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 6
-
-            RowLayout {
-                Layout.fillWidth: true
-
-                Text {
-                    text: "DAY PROGRESS"
-                    color: config.secondary
-                    font.family: "CaskaydiaCove NF"
-                    font.pixelSize: 10
-                    font.bold: true
-                    font.letterSpacing: 1.2
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text {
-                    text: root.dayPercent + "%"
-                    color: config.text
-                    opacity: 0.9
-                    font.family: "CaskaydiaCove NF"
-                    font.pixelSize: 11
-                    font.bold: true
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 6
-                radius: 3
-                color: Qt.rgba(1, 1, 1, 0.08)
-
-                Rectangle {
-                    width: parent.width * root.dayProgress
-                    height: parent.height
-                    radius: 3
-                    color: config.secondary
-
-                    Behavior on width {
-                        NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
-                    }
-                }
-            }
-        }
+        anchors.margins: 16
+        spacing: 10
 
         // 4 Quick Control Tiles
         RowLayout {
@@ -148,24 +92,17 @@ Item {
             }
 
             QuickTile {
-                iconText: "\ue3a5"
-                labelText: "Blur"
-                active: root.blurEnabled
-                onClicked: root.toggleBlur()
+                iconText: "\ue51c"
+                labelText: "Dim"
+                active: root.bgDimmed
+                onClicked: root.toggleBgDim()
             }
 
             QuickTile {
-                iconText: "\ue65f"
-                labelText: "Pulse"
-                active: root.pulseRunning
-                onClicked: root.triggerPulse()
-            }
-
-            QuickTile {
-                iconText: "\ue853"
-                labelText: root.avatarShape === "circle" ? "Circle" : "Squircle"
-                active: root.avatarShape === "hexagon"
-                onClicked: root.toggleAvatarShape()
+                iconText: "\ue9b0"
+                labelText: "Zen"
+                active: root.zenActive
+                onClicked: root.toggleZen()
             }
         }
     }

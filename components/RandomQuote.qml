@@ -6,7 +6,6 @@ Item {
 
     property alias color: quote.color
     property alias maxWidth: quote.width
-    property bool hovered: false
     property var quotesList: []
     property int currentIndex: -1
     property string pendingQuote: ""
@@ -61,8 +60,15 @@ Item {
                     } catch (e) {
                         console.log("Quotes fallback used:", e);
                     }
-                    quote.text = "What we think, we become.";
-                    author.text = "— Buddha";
+                    root.quotesList = [
+                        { text: "What we think, we become.", author: "Buddha" },
+                        { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+                        { text: "Well begun is half done.", author: "Aristotle" },
+                        { text: "Focus is saying no to a hundred good ideas.", author: "Steve Jobs" },
+                        { text: "Talk is cheap. Show me the code.", author: "Linus Torvalds" },
+                        { text: "The only true wisdom is in knowing you know nothing.", author: "Socrates" }
+                    ];
+                    root.nextQuote();
                 }
             };
             xhr.send();
@@ -72,26 +78,53 @@ Item {
     Column {
         id: quoteColumn
         anchors.centerIn: parent
-        spacing: 10
+        spacing: 12
 
-        MaterialIcon {
+        Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "\ue244"
-            color: config.secondary
-            opacity: 0.65
-            pointSize: 22
+            width: quoteTagRow.implicitWidth + 16
+            height: 24
+            radius: 12
+            color: Qt.rgba(Qt.color(config.primary).r, Qt.color(config.primary).g, Qt.color(config.primary).b, 0.20)
+            border.width: 1
+            border.color: "#28ffffff"
+
+            Row {
+                id: quoteTagRow
+                anchors.centerIn: parent
+                spacing: 5
+
+                MaterialIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "\ue244"
+                    color: config.secondary
+                    pointSize: 14
+                }
+
+                Text {
+                    renderType: Text.QtRendering
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "DAILY NOTE"
+                    color: config.secondary
+                    font.family: "CaskaydiaCove NF"
+                    font.pixelSize: 10
+                    font.bold: true
+                    font.letterSpacing: 1.2
+                }
+            }
         }
 
         Text {
             id: quote
 
+            renderType: Text.QtRendering
             width: 100
             text: ""
             color: config.text
-            font.pointSize: 13
+            font.pixelSize: 21
             font.family: "Rubik"
             font.italic: true
-            lineHeight: 1.32
+            lineHeight: 1.42
             lineHeightMode: Text.ProportionalHeight
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
@@ -100,39 +133,27 @@ Item {
 
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 32
-            height: 1.5
-            radius: 1
-            color: config.secondary
-            opacity: 0.45
-        }
+            width: Math.min(quote.width, author.implicitWidth + 28)
+            height: 30
+            radius: 15
+            antialiasing: true
+            color: Qt.rgba(1, 1, 1, 0.06)
+            border.width: 1
+            border.color: "#1effffff"
 
-        Text {
-            id: author
+            Text {
+                id: author
 
-            width: quote.width
-            text: ""
-            color: config.secondary
-            font.pointSize: 11
-            font.family: "CaskaydiaCove NF"
-            font.bold: true
-            font.letterSpacing: 1
-            wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-        }
-
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "click for next"
-            color: config.text
-            opacity: root.hovered ? 0.45 : 0.0
-            font.pointSize: 8
-            font.family: "CaskaydiaCove NF"
-            font.letterSpacing: 1
-
-            Behavior on opacity {
-                NumberAnimation { duration: 180 }
+                renderType: Text.QtRendering
+                anchors.centerIn: parent
+                width: Math.min(quote.width - 16, implicitWidth)
+                text: ""
+                color: config.secondary
+                font.pixelSize: 13
+                font.family: "Rubik"
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
             }
         }
     }

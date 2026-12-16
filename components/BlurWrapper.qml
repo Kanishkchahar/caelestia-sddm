@@ -6,8 +6,8 @@ import QtQuick.Effects
 Item {
     id: blurCard
 
-    property real screenWidth: 1920
-    property real screenHeight: 1080
+    property real screenWidth: 2560
+    property real screenHeight: 1440
     property real targetWidth: 200
     property real targetHeight: 200
     property real startWidth: targetWidth / 10

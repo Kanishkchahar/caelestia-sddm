@@ -175,7 +175,7 @@ Item {
                     color: config.secondary
                     opacity: 0.65
                     font.family: "CaskaydiaCove NF"
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: true
                 }
             }
@@ -194,6 +194,7 @@ Item {
 
                 Rectangle {
                     id: dayCell
+                    required property int index
                     required property var modelData
                     property bool hovered: false
                     readonly property bool isSelected: modelData.inMonth && modelData.day === root.selectedDay && !modelData.isToday
@@ -204,13 +205,13 @@ Item {
                     color: modelData.isToday
                         ? config.secondary
                         : isSelected
-                            ? Qt.rgba(Qt.color(config.secondary).r, Qt.color(config.secondary).g, Qt.color(config.secondary).b, 0.25)
-                            : hovered
+                            ? Qt.rgba(Qt.color(config.primary).r, Qt.color(config.primary).g, Qt.color(config.primary).b, 0.32)
+                            : hovered && modelData.inMonth
                                 ? Qt.rgba(1, 1, 1, 0.12)
                                 : "transparent"
-                    border.width: isSelected ? 1 : 0
-                    border.color: config.secondary
-                    scale: dayMouse.pressed && dayCell.modelData.inMonth ? 0.92 : (hovered ? 1.12 : 1.0)
+                    border.width: isSelected ? 1 : (modelData.isToday ? 1 : 0)
+                    border.color: modelData.isToday ? "#80ffffff" : config.secondary
+                    scale: dayMouse.pressed && dayCell.modelData.inMonth ? 0.92 : (hovered && modelData.inMonth ? 1.12 : 1.0)
 
                     Behavior on scale { SpringAnimation { spring: 6.5; damping: 0.85 } }
                     Behavior on color { ColorAnimation { duration: 140 } }
@@ -219,9 +220,9 @@ Item {
                         anchors.centerIn: parent
                         text: dayCell.modelData.day
                         color: dayCell.modelData.isToday ? config.background : config.text
-                        opacity: dayCell.modelData.isToday ? 1.0 : (dayCell.modelData.inMonth ? 0.88 : 0.25)
+                        opacity: dayCell.modelData.isToday ? 1.0 : (dayCell.modelData.inMonth ? ((dayCell.index % 7 >= 5) ? 0.58 : 0.90) : 0.20)
                         font.family: "CaskaydiaCove NF"
-                        font.pixelSize: 11
+                        font.pixelSize: 12
                         font.bold: dayCell.modelData.isToday || dayCell.isSelected
                     }
 

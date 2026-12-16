@@ -14,8 +14,30 @@ Rectangle {
     property alias currentSession: inputRect.currentSession
     property alias currentUser: inputRect.currentUser
     property alias buffer: inputRect.buffer
+    property alias loginFailed: inputRect.loginFailed
+    property bool showPassword: false
+
+    signal submitRequested
+    signal clearRequested
+
+    Timer {
+        id: revealAutoHideTimer
+        interval: 5000
+        onTriggered: passwordRoot.showPassword = false
+    }
+
+    onShowPasswordChanged: {
+        if (showPassword && buffer !== "")
+            revealAutoHideTimer.restart();
+        else
+            revealAutoHideTimer.stop();
+    }
 
     onBufferChanged: {
+        if (buffer === "")
+            showPassword = false;
+        else if (showPassword)
+            revealAutoHideTimer.restart();
         while (dotModel.count < buffer.length)
             dotModel.append({
                 shapeIdx: Math.floor(Math.random() * 5)
@@ -52,6 +74,7 @@ Rectangle {
         property real mainCardComponentsOpacity
         property bool firstInput
         property bool isLoading
+        property bool loginFailed: false
         property string buffer
         property string currentUser
         property int currentSession
@@ -64,11 +87,11 @@ Rectangle {
             inputRect.buffer !== "" ? 0.64 : 0.50
         )
         radius: 30
-        width: (inputRect.isLoading || inputRect.buffer === "") ? 340 : 400
+        width: (inputRect.isLoading || inputRect.buffer === "") ? 340 : 420
         height: 54
         scale: inputRect.buffer !== "" ? 1.02 : 1.0
-        border.width: inputRect.buffer !== "" ? 1.5 : 1
-        border.color: inputRect.buffer !== "" ? config.primary : "#34ffffff"
+        border.width: (inputRect.buffer !== "" || inputRect.loginFailed) ? 1.5 : 1
+        border.color: inputRect.loginFailed ? config.error : (inputRect.buffer !== "" ? config.primary : "#34ffffff")
         opacity: inputRect.firstInput ? 0 : inputRect.mainCardComponentsOpacity
 
         Rectangle {
@@ -113,7 +136,7 @@ Rectangle {
 
         Text {
             id: lockIcon
-            renderType: Text.NativeRendering
+            renderType: Text.QtRendering
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             anchors.leftMargin: 17
@@ -246,15 +269,18 @@ Rectangle {
         Rectangle {
             id: inputBorders
 
-            anchors.centerIn: parent
+            anchors.left: lockIcon.right
+            anchors.right: actionControls.left
+            anchors.leftMargin: 10
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
             color: "transparent"
             radius: 30
-            width: 250
             height: 40
             clip: true
 
             Text {
-                renderType: Text.NativeRendering
+                renderType: Text.QtRendering
                 anchors.centerIn: parent
                 font.pointSize: 12
                 text: inputRect.isLoading ? "Authenticating..." : "Enter your password"
@@ -269,18 +295,35 @@ Rectangle {
                 }
             }
 
+            Text {
+                id: revealedPasswordText
+                visible: passwordRoot.showPassword && inputRect.buffer !== "" && !inputRect.isLoading
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                horizontalAlignment: Text.AlignHCenter
+                text: inputRect.buffer
+                color: config.text
+                font.family: "CaskaydiaCove NF"
+                font.pointSize: 12
+                elide: Text.ElideLeft
+            }
+
             ListView {
                 id: dots
 
+                visible: !passwordRoot.showPassword
                 orientation: ListView.Horizontal
                 spacing: 3
                 interactive: false
 
-                width: inputRect.buffer.length * 15 + (inputRect.buffer.length - 1) * 3 + parent.height
+                readonly property real contentW: Math.max(0, dotModel.count * 15 + Math.max(0, dotModel.count - 1) * 3)
+                width: Math.min(parent.width, contentW)
                 height: 15
                 anchors.centerIn: parent
 
                 model: dotModel
+                onCountChanged: dots.positionViewAtEnd()
 
                 Behavior on width {
                     NumberAnimation {
@@ -398,6 +441,71 @@ Rectangle {
             }
         }
 
+        Row {
+            id: actionControls
+            anchors.right: inputButtonShape.left
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.rightMargin: 4
+            spacing: 2
+            visible: inputRect.buffer !== "" && !inputRect.isLoading
+
+            Rectangle {
+                id: revealBtn
+                width: 28
+                height: 28
+                radius: 14
+                color: revealMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+
+                Behavior on color { ColorAnimation { duration: 120 } }
+
+                Text {
+                    anchors.centerIn: parent
+                    renderType: Text.QtRendering
+                    font.family: "Material Symbols Rounded"
+                    font.pointSize: 15
+                    text: passwordRoot.showPassword ? "\ue8f5" : "\ue8f4"
+                    color: passwordRoot.showPassword ? config.primary : config.secondary
+                    opacity: revealMouse.containsMouse ? 1.0 : 0.75
+                }
+
+                MouseArea {
+                    id: revealMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: passwordRoot.showPassword = !passwordRoot.showPassword
+                }
+            }
+
+            Rectangle {
+                id: clearBtn
+                width: 28
+                height: 28
+                radius: 14
+                color: clearMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+
+                Behavior on color { ColorAnimation { duration: 120 } }
+
+                Text {
+                    anchors.centerIn: parent
+                    renderType: Text.QtRendering
+                    font.family: "Material Symbols Rounded"
+                    font.pointSize: 15
+                    text: "\ue5cd"
+                    color: config.secondary
+                    opacity: clearMouse.containsMouse ? 1.0 : 0.75
+                }
+
+                MouseArea {
+                    id: clearMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: passwordRoot.clearRequested()
+                }
+            }
+        }
+
         Rectangle {
             id: inputButtonShape
 
@@ -422,7 +530,7 @@ Rectangle {
                 y: -1
 
                 Text {
-                    renderType: Text.NativeRendering
+                    renderType: Text.QtRendering
                     anchors.centerIn: parent
                     font.family: "Material Symbols Rounded"
                     font.pointSize: 24
@@ -463,9 +571,7 @@ Rectangle {
                     onClicked: {
                         if (inputRect.buffer.length === 0 || inputRect.isLoading)
                             return;
-                        sddm.login(inputRect.currentUser, inputRect.buffer, inputRect.currentSession);
-                        inputRect.isLoading = true;
-                        inputRect.buffer = "";
+                        passwordRoot.submitRequested();
                     }
                 }
             }

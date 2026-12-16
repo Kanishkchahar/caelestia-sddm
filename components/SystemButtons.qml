@@ -10,6 +10,36 @@ Item {
     property real rectRadius: 24
     property real rectBigRadius: 24
     property int activeConfirmIndex: -1
+    property int focusedIndex: -1
+    property bool suspending: false
+    readonly property bool hasActiveConfirm: activeConfirmIndex >= 0
+
+    function cancelConfirm() {
+        confirmTimer.stop();
+        activeConfirmIndex = -1;
+    }
+
+    function activateFocused() {
+        if (focusedIndex === 0) {
+            sleepBtn.triggerAction();
+        } else if (focusedIndex === 1) {
+            rebootBtn.triggerAction();
+        } else if (focusedIndex === 2) {
+            powerBtn.triggerAction();
+        }
+    }
+
+    Timer {
+        id: sleepFeedbackTimer
+        interval: 4000
+        onTriggered: root.suspending = false
+    }
+
+    Timer {
+        id: confirmTimer
+        interval: 3000
+        onTriggered: root.activeConfirmIndex = -1
+    }
 
     anchors.fill: parent
 
@@ -26,7 +56,21 @@ Item {
         signal triggered
 
         property bool hovered: false
+        readonly property bool isFocused: root.focusedIndex === index
         readonly property bool confirming: needsConfirm && root.activeConfirmIndex === index
+
+        function triggerAction() {
+            if (!btn.enabledAction)
+                return;
+            if (!btn.needsConfirm || btn.confirming) {
+                confirmTimer.stop();
+                root.activeConfirmIndex = -1;
+                btn.triggered();
+            } else {
+                root.activeConfirmIndex = btn.index;
+                confirmTimer.restart();
+            }
+        }
 
         Layout.fillWidth: true
         Layout.preferredHeight: root.rectHeight
@@ -39,12 +83,14 @@ Item {
                 Math.min(1, Qt.color(config.subComponents).b + (hovered ? 0.14 : 0.08)),
                 hovered ? 0.62 : 0.48
             )
-        border.width: 1
+        border.width: (confirming || isFocused) ? 1.5 : 1
         border.color: confirming
             ? config.error
-            : hovered
-                ? "#64ffffff"
-                : "#32ffffff"
+            : isFocused
+                ? config.primary
+                : hovered
+                    ? "#64ffffff"
+                    : "#32ffffff"
         opacity: enabledAction ? 1.0 : 0.45
         scale: btnMouse.pressed && enabledAction ? 0.96 : (hovered && enabledAction ? 1.03 : 1.0)
         clip: true
@@ -75,15 +121,6 @@ Item {
             }
         }
 
-        Timer {
-            id: confirmTimer
-            interval: 3000
-            onTriggered: {
-                if (root.activeConfirmIndex === btn.index)
-                    root.activeConfirmIndex = -1;
-            }
-        }
-
         Column {
             anchors.centerIn: parent
             spacing: 4
@@ -99,6 +136,7 @@ Item {
             }
 
             Text {
+                renderType: Text.QtRendering
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: btn.labelText
                 color: config.text
@@ -110,6 +148,7 @@ Item {
         }
 
         Text {
+            renderType: Text.QtRendering
             anchors.centerIn: parent
             width: parent.width - 16
             horizontalAlignment: Text.AlignHCenter
@@ -130,16 +169,7 @@ Item {
             cursorShape: btn.enabledAction ? Qt.PointingHandCursor : Qt.ArrowCursor
             onEntered: btn.hovered = true
             onExited: btn.hovered = false
-            onClicked: {
-                if (!btn.needsConfirm || btn.confirming) {
-                    confirmTimer.stop();
-                    root.activeConfirmIndex = -1;
-                    btn.triggered();
-                } else {
-                    root.activeConfirmIndex = btn.index;
-                    confirmTimer.restart();
-                }
-            }
+            onClicked: btn.triggerAction()
         }
     }
 
@@ -148,16 +178,22 @@ Item {
         spacing: 12
 
         ActionButton {
+            id: sleepBtn
             index: 0
             iconText: "\uef44"
-            labelText: "Sleep"
+            labelText: root.suspending ? "Sleeping..." : "Sleep"
             confirmText: "Sleep"
             needsConfirm: false
-            enabledAction: typeof sddm !== "undefined" ? sddm.canSuspend : true
-            onTriggered: sddm.suspend()
+            enabledAction: (typeof sddm !== "undefined" ? sddm.canSuspend : true) && !root.suspending
+            onTriggered: {
+                root.suspending = true;
+                sleepFeedbackTimer.restart();
+                sddm.suspend();
+            }
         }
 
         ActionButton {
+            id: rebootBtn
             index: 1
             iconText: "\ue863"
             labelText: "Reboot"
@@ -167,6 +203,7 @@ Item {
         }
 
         ActionButton {
+            id: powerBtn
             index: 2
             iconText: "\ue8ac"
             labelText: "Power"

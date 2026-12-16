@@ -286,15 +286,27 @@ sudo find "$INSTALL_DIR" -type f -exec chmod 644 {} +
 
 # ── Configure SDDM ──────────────────────────────────────
 echo "Configuring SDDM..."
-sudo mkdir -p /etc/sddm.conf.d
-cat <<'EOF' | sudo tee "$CONFIG_DROPIN" >/dev/null
-[General]
-GreeterEnvironment=QML_XHR_ALLOW_FILE_READ=1,QT_QPA_PLATFORM=xcb
-Numlock=on
+CURSOR_THEME=""
+if [ -f "$HOME/.config/kcminputrc" ]; then
+    DETECTED_CURSOR="$(grep -E '^cursorTheme=' "$HOME/.config/kcminputrc" | head -n1 | cut -d= -f2- | xargs || true)"
+    if [ -n "$DETECTED_CURSOR" ] && [ -d "/usr/share/icons/$DETECTED_CURSOR" ]; then
+        CURSOR_THEME="$DETECTED_CURSOR"
+    fi
+fi
+if [ -z "$CURSOR_THEME" ] && [ -d "/usr/share/icons/Breeze_Light" ]; then
+    CURSOR_THEME="Breeze_Light"
+fi
 
-[Theme]
-Current=caelestia
-EOF
+sudo mkdir -p /etc/sddm.conf.d
+{
+    echo "[General]"
+    echo "GreeterEnvironment=QML_XHR_ALLOW_FILE_READ=1,QT_QPA_PLATFORM=xcb"
+    echo "Numlock=on"
+    echo ""
+    echo "[Theme]"
+    echo "Current=caelestia"
+    [ -n "$CURSOR_THEME" ] && echo "CursorTheme=$CURSOR_THEME"
+} | sudo tee "$CONFIG_DROPIN" >/dev/null
 
 # Override any other theme.conf (backing up once for uninstall)
 if [ -f /etc/sddm.conf.d/theme.conf ]; then
