@@ -4,6 +4,7 @@ Item {
     id: root
 
     property var themeColors: config
+    readonly property bool reducedMotion: config.reducedMotion === "true"
 
     property bool firstInput
     property real mainCardComponentsOpacity
@@ -26,7 +27,7 @@ Item {
             "opsz": 224 * centerScale
         })
 
-    onApChanged: formatTransition.restart()
+    onApChanged: if (!reducedMotion) formatTransition.restart()
 
     SequentialAnimation {
         id: formatTransition
@@ -141,7 +142,7 @@ Item {
         }
     }
 
-    Behavior on opacity {
+    Behavior on opacity { enabled: !root.reducedMotion;
         NumberAnimation {
             duration: 300
             easing.type: Easing.OutBack

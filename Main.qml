@@ -11,24 +11,25 @@ Rectangle {
     color: "#12100e"
 
     readonly property var ink: ({
-        text: "#f2ebe1", secondary: "#b2a596", primary: "#d97757",
-        onPrimary: "#1b130f", subComponents: "#241f1b", outline: "#3d342c",
-        inverseOnSurface: "#d97757", error: "#f28b82"
+        text: "#f2ebe1", secondary: "#b2a596", primary: "#d6505b",
+        onPrimary: "#fff3ef", subComponents: "#241f1b", outline: "#3d342c",
+        inverseOnSurface: "#d6505b", error: "#f28b82"
     })
     readonly property var light: ({
-        text: "#f7efe4", secondary: "#dfd0bc", primary: "#e09f76",
+        text: "#f7efe4", secondary: "#dfd0bc", primary: "#d6505b",
         onPrimary: "#241812", subComponents: "#2a211b", outline: "#40ffffff",
         inverseOnSurface: "#685348", error: "#ffb4a0"
     })
     property bool ap: config.ap === "true"
     property bool sessionPickerEnabled: config.sessionPicker !== "false"
+    readonly property bool reducedMotion: config.reducedMotion === "true"
+    property bool loginComplete: false
     property bool loading: false
     property bool loginFailed: false
     property string buffer: ""
     property bool capsLockOn: false
-    property bool bgDimmed: false
     property string themeLayout: config.layout === "minimal" ? "minimal" : "bento"
-    property bool backgroundDriftEnabled: config.backgroundDrift !== "false"
+    property bool backgroundDriftEnabled: !reducedMotion && config.backgroundDrift !== "false"
     property int sessionIndex: sessionModel ? Math.max(0, sessionModel.lastIndex) : 0
     property int powerFocusIndex: -1
     property real pointerX: 0
@@ -44,7 +45,7 @@ Rectangle {
     }
 
     function submitLogin() {
-        if (!buffer.length || loading) return;
+        if (!buffer.length || loading || loginComplete) return;
         loginFailed = false;
         loginErrorTimer.stop();
         loading = true;
@@ -62,7 +63,12 @@ Rectangle {
             loginErrorTimer.restart();
             inputRect.shake();
         }
-        function onLoginSucceeded() { root.loading = false; root.loginFailed = false }
+        function onLoginSucceeded() {
+            root.loading = false;
+            root.loginFailed = false;
+            root.buffer = "";
+            root.loginComplete = true;
+        }
     }
     HoverHandler {
         onPointChanged: {
@@ -74,6 +80,7 @@ Rectangle {
         id: keylogger
         focus: true
         Keys.onPressed: function(event) {
+            if (root.loading || root.loginComplete) return;
             if (event.key === Qt.Key_Escape) {
                 if (sessionPickerBtn.expanded) sessionPickerBtn.expanded = false;
                 else if (powerButtons.hasActiveConfirm) powerButtons.cancelConfirm();
@@ -124,7 +131,13 @@ Rectangle {
         }
     }
     FontLoader { id: sans; source: "assets/google-sans-flex/GoogleSansFlex.ttf" }
-    Component.onCompleted: entrance.start()
+    Component.onCompleted: {
+        if (reducedMotion) {
+            reveal = 1;
+            artReveal = 1;
+            formReveal = 1;
+        } else entrance.start();
+    }
     ParallelAnimation {
         id: entrance
         NumberAnimation { target: root; property: "reveal"; to: 1; duration: 700; easing.type: Easing.OutCubic }
@@ -138,70 +151,66 @@ Rectangle {
         }
     }
 
+    // Wallpaper fills every aspect ratio independently of the composition.
+    Item {
+        id: art
+        anchors.fill: parent
+        clip: true
+        opacity: root.artReveal
+
+        AnimatedImage {
+            id: wallpaper
+            anchors.fill: parent
+            source: "assets/background"
+            fillMode: Image.PreserveAspectCrop
+            playing: !root.reducedMotion
+            scale: 1.045
+            transform: Translate {
+                x: root.backgroundDriftEnabled ? root.pointerX : 0
+                y: root.backgroundDriftEnabled ? root.pointerY : 0
+                Behavior on x { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+                Behavior on y { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+            }
+            Loader {
+                id: videoLoader
+                anchors.fill: parent
+                active: !root.reducedMotion && config.backgroundVideoEnabled === "true"
+                source: "components/VideoBackground.qml"
+            }
+            SequentialAnimation on scale {
+                running: root.backgroundDriftEnabled && !(videoLoader.item && videoLoader.item.isActive)
+                loops: Animation.Infinite
+                NumberAnimation { from: 1.045; to: 1.085; duration: 20000; easing.type: Easing.InOutSine }
+                NumberAnimation { from: 1.085; to: 1.045; duration: 20000; easing.type: Easing.InOutSine }
+            }
+        }
+
+        // Subtle vertical vignette for effortless readability without hiding the artwork.
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#880d0b0a" }
+                GradientStop { position: 0.42; color: "#380d0b0a" }
+                GradientStop { position: 1.0; color: "#cc0d0b0a" }
+            }
+        }
+    }
+
     Item {
         id: stage
         width: 1920; height: 1080
         anchors.centerIn: parent
-        scale: root.responsiveScale * root.cardScale
+        scale: root.responsiveScale * Math.min(root.cardScale, 1.08)
         opacity: root.reveal
 
-        // Full-bleed 16:9 wallpaper so landscape artwork is never squeezed.
+        // Large clock anchors the open side of the composition.
         Item {
-            id: art
-            anchors.fill: parent
-            clip: true
-            opacity: root.artReveal
-
-            AnimatedImage {
-                id: wallpaper
-                anchors.fill: parent
-                source: "assets/background"
-                fillMode: Image.PreserveAspectCrop
-                scale: 1.045
-                transform: Translate {
-                    x: root.backgroundDriftEnabled ? root.pointerX : 0
-                    y: root.backgroundDriftEnabled ? root.pointerY : 0
-                    Behavior on x { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-                    Behavior on y { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-                }
-                Loader {
-                    id: videoLoader
-                    anchors.fill: parent
-                    active: config.backgroundVideoEnabled === "true"
-                    source: "components/VideoBackground.qml"
-                }
-                SequentialAnimation on scale {
-                    running: root.backgroundDriftEnabled && !(videoLoader.item && videoLoader.item.isActive)
-                    loops: Animation.Infinite
-                    NumberAnimation { from: 1.045; to: 1.085; duration: 20000; easing.type: Easing.InOutSine }
-                    NumberAnimation { from: 1.085; to: 1.045; duration: 20000; easing.type: Easing.InOutSine }
-                }
-            }
-
-            // Subtle vertical vignette for effortless readability without hiding the artwork.
-            Rectangle {
-                anchors.fill: parent
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#880d0b0a" }
-                    GradientStop { position: 0.42; color: "#380d0b0a" }
-                    GradientStop { position: 1.0; color: "#cc0d0b0a" }
-                }
-            }
-            Rectangle {
-                anchors.fill: parent
-                color: "#090807"
-                opacity: root.bgDimmed ? 0.55 : 0
-                Behavior on opacity { NumberAnimation { duration: 500 } }
-            }
-        }
-
-        // Centered signature clock + date (click clock to toggle 12H/24H).
-        Item {
-            x: 610; y: 78; width: 700; height: 280
+            x: 104; y: 276; width: 920; height: 300
+            transform: Translate { x: -28 * (1 - root.artReveal) }
             opacity: root.artReveal
 
             Text {
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.left: parent.left
                 y: 0
                 text: Qt.formatDateTime(root.currentTime, "dddd  •  d MMMM").toUpperCase()
                 font.family: sans.name
@@ -212,12 +221,12 @@ Rectangle {
             }
             MainClock {
                 id: mainClock
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 44
+                anchors.left: parent.left
+                y: 62
                 themeColors: root.light
                 currentTime: root.currentTime
                 ap: root.ap
-                centerScale: 1.05
+                centerScale: 1.48
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -234,25 +243,26 @@ Rectangle {
             onClicked: sessionPickerBtn.expanded = false
         }
 
-        // Minimal centered login form — larger portrait, sleek pill password field.
+        // A compact floating login leaves the wallpaper open.
         Item {
             id: form
             z: 10
-            x: 800; y: 378; width: 320; height: 350
+            x: 1325; y: 302; width: 320; height: 456
+            enabled: !root.loading && !root.loginComplete
             opacity: root.formReveal
             transform: Translate { y: 24 * (1 - root.formReveal) }
 
             Avatar {
                 id: avatarWidget
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 0; width: 136; height: 136
+                y: 0; width: 164; height: 164
                 themeColors: root.ink
                 isLoading: root.loading
-                popoutHeight: 36
+                popoutHeight: 44
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 152
+                y: 194
                 text: userPicker.currentText + (userModel && userModel.count > 1 ? "  ⇄" : "")
                 font.family: sans.name
                 font.pixelSize: 20
@@ -266,9 +276,31 @@ Rectangle {
                     onClicked: userPicker.currentIndex = (userPicker.currentIndex + 1) % userModel.count
                 }
             }
+            Text {
+                id: layoutIndicator
+                objectName: "layoutIndicator"
+                readonly property var keyboardSource: typeof keyboard !== "undefined" ? keyboard : null
+                readonly property var layouts: keyboardSource ? keyboardSource.layouts : []
+                readonly property var selected: layouts.length > 0 ? layouts[keyboardSource.currentLayout] : null
+                anchors.right: parent.right
+                y: 219
+                visible: selected !== null && selected !== undefined
+                text: selected ? selected.shortName.toUpperCase() : ""
+                color: root.ink.secondary
+                font.family: sans.name
+                font.pixelSize: 11
+                Accessible.name: selected ? "Keyboard layout: " + selected.longName : ""
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -5
+                    enabled: layoutIndicator.keyboardSource && layoutIndicator.keyboardSource.enabled && layoutIndicator.layouts.length > 1
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: layoutIndicator.keyboardSource.currentLayout = (layoutIndicator.keyboardSource.currentLayout + 1) % layoutIndicator.layouts.length
+                }
+            }
             PasswordInput {
                 id: inputRect
-                x: 0; y: 194
+                x: 0; y: 240
                 fieldWidth: form.width
                 themeColors: root.ink
                 mainCardComponentsOpacity: 1
@@ -283,7 +315,7 @@ Rectangle {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 254
+                y: 298
                 text: root.loginFailed ? (root.capsLockOn ? "Incorrect password · Caps Lock is on" : "Incorrect password. Try again.")
                     : root.capsLockOn ? "Caps Lock is on" : ""
                 visible: text.length > 0
@@ -294,23 +326,46 @@ Rectangle {
             SessionPicker {
                 id: sessionPickerBtn
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 282
+                y: 334
+                z: 2
                 themeColors: root.ink
                 visible: root.sessionPickerEnabled
                 selectedIndex: root.sessionIndex
                 onSelectedIndexChanged: root.sessionIndex = selectedIndex
             }
+
+            // Keep system actions aligned with the login they belong to.
+            Item {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 408
+                width: parent.width
+                height: 46
+                SystemButtons {
+                    id: powerButtons
+                    themeColors: root.ink
+                    focusedIndex: root.powerFocusIndex
+                    rectHeight: 46
+                    rectRadius: 23
+                }
+            }
         }
 
-        // Quiet editorial quote at the bottom center.
+        BatteryStatus {
+            anchors.right: parent.right
+            anchors.rightMargin: 104
+            y: 74
+            themeColors: root.ink
+        }
+
+        // The minimal preset omits the quote.
         Item {
-            x: 560; y: 824; width: 800; height: 150
+            x: 104; y: 634; width: 780; height: 166
             opacity: root.themeLayout === "minimal" ? 0 : root.artReveal
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration: 400 } }
             RandomQuote {
                 id: quoteWidget
-                centered: true
+                centered: false
                 themeColors: root.light
                 maxWidth: parent.width
                 color: root.light.text
@@ -322,18 +377,17 @@ Rectangle {
             }
         }
 
-        // Minimal power dock in the bottom-right corner.
-        Item {
-            x: 1552; y: 990; width: 324; height: 46
-            opacity: root.formReveal
-            SystemButtons {
-                id: powerButtons
-                themeColors: root.ink
-                focusedIndex: root.powerFocusIndex
-                rectHeight: 46
-                rectRadius: 23
-            }
-        }
+
+    }
+    // Fade only after SDDM confirms success; authentication itself is never delayed.
+    Rectangle {
+        objectName: "successFade"
+        anchors.fill: parent
+        z: 100
+        color: root.color
+        opacity: root.loginComplete ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: root.reducedMotion ? 0 : 450 } }
     }
     ComboBox {
         id: userPicker
@@ -341,5 +395,9 @@ Rectangle {
         model: userModel
         textRole: "name"
         currentIndex: userModel && userModel.lastIndex >= 0 ? userModel.lastIndex : 0
+        onCurrentIndexChanged: {
+            root.buffer = "";
+            root.loginFailed = false;
+        }
     }
 }

@@ -1,6 +1,6 @@
 # Caelestia SDDM
 
-A minimal SDDM login theme built around a warm editorial login panel, an oversized variable-font clock, your portrait, and daily quotes.
+A minimal SDDM login theme with an asymmetric layout built around a compact floating login, an oversized variable-font clock, your portrait, and daily quotes.
 
 ![Preview](preview.jpg)
 
@@ -8,12 +8,18 @@ A minimal SDDM login theme built around a warm editorial login panel, an oversiz
 
 ## ✨ Features
 
-- **Dedicated login panel:** A pop-out portrait, username switcher, steady password field, reveal/clear actions, session selection, and Caps Lock/error feedback.
-- **Clock and date:** Variable-font clock with 12/24-hour switching from the top appearance controls.
-- **Daily quotes:** Click the quote in the artwork panel to cycle to a new one.
-- **Coordinated motion:** Staggered entrance, sliding/fading quote changes, panel highlight sweeps, spring hover responses, portrait tilt, a slow orbital accent, and gentle pointer-driven wallpaper movement.
-- **Grouped controls:** Clock format, wallpaper dimming, and Focus mode above the login panel; sleep, reboot, and power off below it. Reboot and power off require confirmation.
-- **Focus mode:** Smoothly hides the quote while keeping login and all controls available. Set `layout=minimal` to start in Focus mode, or `layout=bento` to show the full layout.
+- **Red accents:** Portrait backdrop, password action, focus borders, and clock minutes share a red palette.
+- **Login feedback:** The portrait gently pulses during authentication; successful login fades the screen out. SDDM may close the greeter before the fade finishes.
+- **Keyboard layout:** The current layout appears above the password field. Click it to cycle layouts when SDDM supports switching.
+- **Low battery:** System batteries at 20% or below show a warning and charging status, refreshed every 30 seconds. Missing battery data and peripheral batteries stay hidden.
+- **Reduced motion:** Set `reducedMotion=true` in `theme.conf` to disable entrance motion, wallpaper animation/video, portrait movement, quote transitions, and the success fade.
+
+- **Floating login:** A pop-out portrait, username switcher, steady password field, reveal/clear actions, session selection, and Caps Lock/error feedback.
+- **Clock and date:** Variable-font clock with 12/24-hour switching by clicking the clock.
+- **Daily quotes:** Click the quote below the clock to cycle to a new one.
+- **Coordinated motion:** Staggered entrance, sliding/fading quote changes, spring hover responses, portrait tilt, a slow orbital accent, and gentle pointer-driven wallpaper movement.
+- **Power dock:** Sleep, reboot, and power off beneath the login form. Reboot and power off require confirmation.
+- **Minimal preset:** Hides the quote while keeping login and power controls available. Set `layout=minimal` to hide the quote, or `layout=bento` to show the full layout.
 - **Adaptive scaling:** The composition scales together across laptop and HiDPI displays. Software rendering keeps the portrait visible without shader effects.
 - **Personal assets:** Existing wallpaper and avatar support, optional video backgrounds (`backgroundVideoEnabled=true`), and setup through `./install.sh`.
 
@@ -63,10 +69,10 @@ Test the theme in a preview window anytime:
 
 After installation, customize your setup anytime:
 
-- **Card Size / Scaling:** Edit `cardScale` in `theme.conf` (e.g. `1.0` default, adjust higher or lower to taste)
+- **Card Size / Scaling:** Edit `cardScale` in `theme.conf` (e.g. `1.0` default; maximum `1.08` keeps controls on screen)
 - **Wallpaper:** Replace `assets/background.jpg` or re-run `./install.sh`
 - **Avatar:** Replace `assets/avatar.jpg` or re-run `./install.sh`
-- **Colors & Blur:** Tweak blur amounts, opacities, and palette colors in `theme.conf`
+- **Palette:** Edit the `ink` and `light` palettes in `Main.qml`. The layout uses these warm colors independently of the synced legacy palette in `theme.conf`.
 
 ---
 
@@ -91,3 +97,14 @@ To remove the theme and restore previous SDDM configuration:
   - `ttf-rubik-vf` (optional/recommended)
 
 > All dependencies are automatically checked and installed by `./install.sh` on Arch Linux.
+
+## Development checks
+
+With PySide6 installed, run `python tests/check_theme.py` and
+`python tests/check_theme.py --reduced-motion`. These run offscreen with mock SDDM
+and keyboard models and temporary battery fixtures; they never authenticate or
+perform system power actions.
+
+The keyboard indicator uses the [SDDM keyboard API](https://github.com/sddm/sddm/wiki/Theming).
+Battery monitoring uses Linux `/sys/class/power_supply` and Qt's FolderListModel;
+local-file access is enabled by the included preview/install setup.

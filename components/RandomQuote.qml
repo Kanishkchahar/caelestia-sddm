@@ -5,6 +5,7 @@ Item {
     id: root
 
     property var themeColors: config
+    readonly property bool reducedMotion: config.reducedMotion === "true"
 
     property alias color: quote.color
     property alias maxWidth: quote.width
@@ -21,7 +22,7 @@ Item {
         if (quotesList.length > 1 && idx === currentIndex)
             idx = (idx + 1) % quotesList.length;
         currentIndex = idx;
-        if (quote.text === "") {
+        if (quote.text === "" || reducedMotion) {
             quote.text = quotesList[idx].text;
             author.text = "" + quotesList[idx].author;
         } else {

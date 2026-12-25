@@ -5,6 +5,7 @@ Item {
     id: root
 
     property var themeColors: config
+    readonly property bool reducedMotion: config.reducedMotion === "true"
 
     property bool expanded: false
     property int count: sessionModel ? sessionModel.count : 0
@@ -33,7 +34,7 @@ Item {
         }
     }
 
-    width: labelRect.width + expandBtn.width
+    width: 250
     height: 40
     opacity: root.count > 0 ? 1 : 0
     enabled: root.count > 0
@@ -65,8 +66,8 @@ Item {
         anchors.bottom: parent.bottom
         topLeftRadius: height / 2
         bottomLeftRadius: height / 2
-        topRightRadius: 5
-        bottomRightRadius: 5
+        topRightRadius: height / 2
+        bottomRightRadius: height / 2
         color: Qt.rgba(
             Math.min(1, Qt.color(root.themeColors.subComponents).r + 0.08),
             Math.min(1, Qt.color(root.themeColors.subComponents).g + 0.08),
@@ -76,7 +77,7 @@ Item {
         border.width: 1
         border.color: root.themeColors.outline
 
-        width: 210
+        width: root.width
 
         Rectangle {
             anchors.left: parent.left
@@ -115,7 +116,7 @@ Item {
 
                 renderType: Text.QtRendering
                 anchors.verticalCenter: parent.verticalCenter
-                width: labelRect.width - 52
+                width: labelRect.width - 92
                 text: root.currentText
                 color: root.themeColors.text
                 font.pixelSize: 14
@@ -142,23 +143,23 @@ Item {
         property real rad: root.expanded ? height / 2 : 5
 
         radius: height / 2
-        anchors.left: labelRect.right
+        anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         topLeftRadius: rad
         bottomLeftRadius: rad
-        color: root.themeColors.subComponents
+        color: "transparent"
 
         width: height
 
-        Behavior on topLeftRadius {
+        Behavior on topLeftRadius { enabled: !root.reducedMotion;
             NumberAnimation {
                 duration: 200
                 easing.type: Easing.InOutCubic
             }
         }
 
-        Behavior on bottomLeftRadius {
+        Behavior on bottomLeftRadius { enabled: !root.reducedMotion;
             NumberAnimation {
                 duration: 200
                 easing.type: Easing.InOutCubic
@@ -176,14 +177,14 @@ Item {
             color: root.themeColors.secondary
             rotation: root.expanded ? 180 : 0
 
-            Behavior on anchors.horizontalCenterOffset {
+            Behavior on anchors.horizontalCenterOffset { enabled: !root.reducedMotion;
                 NumberAnimation {
                     duration: 200
                     easing.type: Easing.InOutCubic
                 }
             }
 
-            Behavior on rotation {
+            Behavior on rotation { enabled: !root.reducedMotion;
                 NumberAnimation {
                     duration: 200
                     easing.type: Easing.InOutCubic
@@ -225,7 +226,7 @@ Item {
         opacity: root.expanded ? 1 : 0
         transform: Translate {
             y: root.expanded ? 0 : -8
-            Behavior on y {
+            Behavior on y { enabled: !root.reducedMotion;
                 NumberAnimation {
                     duration: 160
                     easing.type: Easing.OutCubic
@@ -233,7 +234,7 @@ Item {
             }
         }
 
-        Behavior on opacity {
+        Behavior on opacity { enabled: !root.reducedMotion;
             NumberAnimation {
                 duration: 160
                 easing.type: Easing.OutCubic
@@ -265,7 +266,7 @@ Item {
                     ? Qt.rgba(Qt.color(root.themeColors.primary).r, Qt.color(root.themeColors.primary).g, Qt.color(root.themeColors.primary).b, hovered ? 0.42 : 0.30)
                     : (hovered ? Qt.rgba(Qt.color(root.themeColors.primary).r, Qt.color(root.themeColors.primary).g, Qt.color(root.themeColors.primary).b, 0.12) : "transparent")
 
-                Behavior on color {
+                Behavior on color { enabled: !root.reducedMotion;
                     ColorAnimation {
                         duration: 120
                     }

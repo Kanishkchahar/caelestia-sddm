@@ -6,7 +6,18 @@ Item {
     id: root
 
     property var themeColors: config
+    readonly property bool reducedMotion: config.reducedMotion === "true"
+    property color backdropColor: "#a52b32"
 
+    property real loadingPulse: 1
+    scale: loadingPulse
+    SequentialAnimation on loadingPulse {
+        running: root.isLoading && !root.reducedMotion
+        loops: Animation.Infinite
+        NumberAnimation { to: 1.025; duration: 800; easing.type: Easing.InOutSine }
+        NumberAnimation { to: 1; duration: 800; easing.type: Easing.InOutSine }
+    }
+    onIsLoadingChanged: if (!isLoading) loadingPulse = 1
     z: 2
 
     readonly property bool effectsSupported: GraphicsInfo.api !== GraphicsInfo.Software
@@ -39,7 +50,7 @@ Item {
         width: parent.width + 28
         height: width
         opacity: root.hovered || root.isLoading ? 0.85 : 0.35
-        Behavior on opacity { NumberAnimation { duration: 350 } }
+        Behavior on opacity { enabled: !root.reducedMotion; NumberAnimation { duration: 350 } }
 
         Rectangle {
             anchors.fill: parent
@@ -55,7 +66,7 @@ Item {
                 to: 360
                 duration: 24000
                 loops: Animation.Infinite
-                running: root.visible
+                running: root.visible && !root.reducedMotion
             }
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -93,7 +104,7 @@ Item {
             border.color: root.isLoading ? root.themeColors.primary : root.themeColors.outline
 
             SequentialAnimation on opacity {
-                running: root.isLoading
+                running: root.isLoading && !root.reducedMotion
                 loops: Animation.Infinite
                 NumberAnimation { from: 1.0; to: 0.72; duration: 650; easing.type: Easing.InOutSine }
                 NumberAnimation { from: 0.72; to: 1.0; duration: 650; easing.type: Easing.InOutSine }
@@ -101,12 +112,12 @@ Item {
 
             gradient: Gradient {
                 orientation: Gradient.Vertical
-                GradientStop { position: 0.0; color: root.themeColors.subComponents }
-                GradientStop { position: 0.55; color: root.themeColors.subComponents }
-                GradientStop { position: 1.0; color: root.themeColors.subComponents }
+                GradientStop { position: 0.0; color: root.backdropColor }
+                GradientStop { position: 0.55; color: root.backdropColor }
+                GradientStop { position: 1.0; color: root.backdropColor }
             }
 
-            Behavior on border.color {
+            Behavior on border.color { enabled: !root.reducedMotion;
                 ColorAnimation { duration: 220 }
             }
         }
@@ -145,7 +156,7 @@ Item {
             id: portraitLayer
             x: 0
             property real floatOffset: 0
-            y: -root.popoutHeight - (root.hovered ? 8 : 0) - floatOffset
+            y: -root.popoutHeight - ((root.hovered && !root.reducedMotion) ? 8 : 0) - floatOffset
             width: card3d.width
             height: card3d.height + root.popoutHeight
             z: 4
@@ -155,6 +166,7 @@ Item {
             }
 
             SequentialAnimation on floatOffset {
+                running: !root.reducedMotion
                 loops: Animation.Infinite
                 NumberAnimation {
                     from: 0
@@ -170,9 +182,9 @@ Item {
                 }
             }
 
-            Behavior on y {
+            Behavior on y { enabled: !root.reducedMotion;
                 NumberAnimation {
-                    duration: root.hovered ? 260 : 420
+                    duration: (root.hovered && !root.reducedMotion) ? 260 : 420
                     easing.type: Easing.OutCubic
                 }
             }
@@ -199,7 +211,7 @@ Item {
                 smooth: true
                 antialiasing: true
                 asynchronous: true
-                scale: root.hovered ? 1.08 : 1.0
+                scale: (root.hovered && !root.reducedMotion) ? 1.08 : 1.0
                 transformOrigin: Item.Bottom
                 transform: [
                     Rotation {
@@ -208,9 +220,9 @@ Item {
                         axis.x: 1
                         axis.y: 0
                         axis.z: 0
-                        angle: root.hovered ? -4 + root.pointerTiltY : 0
+                        angle: (root.hovered && !root.reducedMotion) ? -4 + root.pointerTiltY : 0
 
-                        Behavior on angle {
+                        Behavior on angle { enabled: !root.reducedMotion;
                             NumberAnimation {
                                 duration: 300
                                 easing.type: Easing.OutCubic
@@ -223,9 +235,9 @@ Item {
                         axis.x: 0
                         axis.y: 1
                         axis.z: 0
-                        angle: root.hovered ? root.pointerTiltX : 0
+                        angle: (root.hovered && !root.reducedMotion) ? root.pointerTiltX : 0
 
-                        Behavior on angle {
+                        Behavior on angle { enabled: !root.reducedMotion;
                             NumberAnimation {
                                 duration: 300
                                 easing.type: Easing.OutCubic
@@ -254,7 +266,7 @@ Item {
                     onTriggered: cutoutImage.loadNext()
                 }
 
-                Behavior on scale {
+                Behavior on scale { enabled: !root.reducedMotion;
                     SpringAnimation {
                         spring: 7.5
                         damping: 0.65

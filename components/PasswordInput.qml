@@ -9,6 +9,7 @@ Rectangle {
     id: passwordRoot
 
     property var themeColors: config
+    readonly property bool reducedMotion: config.reducedMotion === "true"
     property real fieldWidth: 380
     color: "transparent"
     implicitWidth: inputRect.width
@@ -68,7 +69,7 @@ Rectangle {
     property alias mainCardComponentsOpacity: inputRect.mainCardComponentsOpacity
 
     function shake() {
-        inputRect.shake();
+        if (!reducedMotion) inputRect.shake();
     }
 
     Rectangle {
@@ -113,22 +114,22 @@ Rectangle {
             }
         }
 
-        Behavior on scale {
+        Behavior on scale { enabled: !passwordRoot.reducedMotion;
             SpringAnimation {
                 spring: 4.5
                 damping: 0.48
             }
         }
 
-        Behavior on border.color {
+        Behavior on border.color { enabled: !passwordRoot.reducedMotion;
             ColorAnimation {
-                duration: 200
+                duration: passwordRoot.reducedMotion ? 0 : 200
             }
         }
 
-        Behavior on width {
+        Behavior on width { enabled: !passwordRoot.reducedMotion;
             NumberAnimation {
-                duration: 300
+                duration: passwordRoot.reducedMotion ? 0 : 300
                 easing.type: Easing.OutBack
             }
         }
@@ -150,9 +151,9 @@ Rectangle {
             opacity: inputRect.buffer !== "" ? 1 : 0.7
             visible: !inputRect.isLoading
 
-            Behavior on opacity {
+            Behavior on opacity { enabled: !passwordRoot.reducedMotion;
                 NumberAnimation {
-                    duration: 200
+                    duration: passwordRoot.reducedMotion ? 0 : 200
                 }
             }
         }
@@ -173,7 +174,7 @@ Rectangle {
             roundedPolygon: loadingShape.shapeGetters[loadingShape.index]()
 
             Timer {
-                running: inputRect.isLoading
+                running: inputRect.isLoading && !passwordRoot.reducedMotion
                 interval: 500
                 onTriggered: {
                     if (loadingShape.index == 4) {
@@ -186,9 +187,9 @@ Rectangle {
                 repeat: true
             }
 
-            Behavior on opacity {
+            Behavior on opacity { enabled: !passwordRoot.reducedMotion;
                 NumberAnimation {
-                    duration: 400
+                    duration: passwordRoot.reducedMotion ? 0 : 400
                 }
             }
         }
@@ -202,13 +203,13 @@ Rectangle {
                 target: loadingShape
                 property: "scale"
                 to: 1.2
-                duration: 100
+                duration: passwordRoot.reducedMotion ? 0 : 100
             }
             NumberAnimation {
                 target: loadingShape
                 property: "scale"
                 to: 1
-                duration: 100
+                duration: passwordRoot.reducedMotion ? 0 : 100
             }
         }
 
@@ -221,49 +222,49 @@ Rectangle {
                 target: inputRect
                 property: "rotation"
                 to: -6
-                duration: 50
+                duration: passwordRoot.reducedMotion ? 0 : 50
             }
 
             NumberAnimation {
                 target: inputRect
                 property: "rotation"
                 to: 6
-                duration: 50
+                duration: passwordRoot.reducedMotion ? 0 : 50
             }
 
             NumberAnimation {
                 target: inputRect
                 property: "rotation"
                 to: -4
-                duration: 50
+                duration: passwordRoot.reducedMotion ? 0 : 50
             }
 
             NumberAnimation {
                 target: inputRect
                 property: "rotation"
                 to: 4
-                duration: 50
+                duration: passwordRoot.reducedMotion ? 0 : 50
             }
 
             NumberAnimation {
                 target: inputRect
                 property: "rotation"
                 to: -2
-                duration: 50
+                duration: passwordRoot.reducedMotion ? 0 : 50
             }
 
             NumberAnimation {
                 target: inputRect
                 property: "rotation"
                 to: 2
-                duration: 50
+                duration: passwordRoot.reducedMotion ? 0 : 50
             }
 
             NumberAnimation {
                 target: inputRect
                 property: "rotation"
                 to: 0
-                duration: 50
+                duration: passwordRoot.reducedMotion ? 0 : 50
             }
         }
 
@@ -291,9 +292,9 @@ Rectangle {
                 opacity: inputRect.buffer === "" ? 0.75 : 0
                 font.family: "Rubik"
 
-                Behavior on opacity {
+                Behavior on opacity { enabled: !passwordRoot.reducedMotion;
                     NumberAnimation {
-                        duration: 100
+                        duration: passwordRoot.reducedMotion ? 0 : 100
                     }
                 }
             }
@@ -328,10 +329,10 @@ Rectangle {
                 model: dotModel
                 onCountChanged: dots.positionViewAtEnd()
 
-                Behavior on width {
+                Behavior on width { enabled: !passwordRoot.reducedMotion;
                     NumberAnimation {
-                        duration: 150
-                        easing: Easing.OutCubic
+                        duration: passwordRoot.reducedMotion ? 0 : 150
+                        easing.type: Easing.OutCubic
                     }
                 }
 
@@ -374,7 +375,7 @@ Rectangle {
                                 property: "opacity"
                                 from: 0
                                 to: 1
-                                duration: 150
+                                duration: passwordRoot.reducedMotion ? 0 : 150
                             }
                             SequentialAnimation {
                                 NumberAnimation {
@@ -382,26 +383,26 @@ Rectangle {
                                     property: "scale"
                                     from: 0
                                     to: 1.4
-                                    duration: 180
+                                    duration: passwordRoot.reducedMotion ? 0 : 180
                                     easing.type: Easing.OutCubic
                                 }
                                 NumberAnimation {
                                     target: dot
                                     property: "scale"
                                     to: 1
-                                    duration: 150
+                                    duration: passwordRoot.reducedMotion ? 0 : 150
                                 }
                             }
                         }
                         PauseAnimation {
-                            duration: 180
+                            duration: passwordRoot.reducedMotion ? 0 : 180
                         }
                         NumberAnimation {
                             target: dot
                             property: "morphProgress"
                             from: 0
                             to: 1
-                            duration: 350
+                            duration: passwordRoot.reducedMotion ? 0 : 350
                             easing.type: Easing.OutCubic
                         }
                     }
@@ -424,13 +425,13 @@ Rectangle {
                                 target: dot
                                 property: "opacity"
                                 to: 0
-                                duration: 150
+                                duration: passwordRoot.reducedMotion ? 0 : 150
                             }
                             NumberAnimation {
                                 target: dot
                                 property: "scale"
                                 to: 0
-                                duration: 150
+                                duration: passwordRoot.reducedMotion ? 0 : 150
                                 easing.type: Easing.InCubic
                             }
                         }
@@ -459,7 +460,7 @@ Rectangle {
                 radius: 14
                 color: revealMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { enabled: !passwordRoot.reducedMotion; ColorAnimation { duration: passwordRoot.reducedMotion ? 0 : 120 } }
 
                 Text {
                     anchors.centerIn: parent
@@ -487,7 +488,7 @@ Rectangle {
                 radius: 14
                 color: clearMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { enabled: !passwordRoot.reducedMotion; ColorAnimation { duration: passwordRoot.reducedMotion ? 0 : 120 } }
 
                 Text {
                     anchors.centerIn: parent
@@ -541,24 +542,24 @@ Rectangle {
                     text: "\ue941"
                     color: passwordRoot.themeColors.onPrimary
                     opacity: inputRect.buffer === "" ? 1 : 0
-                    Behavior on opacity {
+                    Behavior on opacity { enabled: !passwordRoot.reducedMotion;
                         NumberAnimation {
-                            duration: 200
+                            duration: passwordRoot.reducedMotion ? 0 : 200
                             easing.type: Easing.OutCubic
                         }
                     }
                 }
 
-                Behavior on color {
+                Behavior on color { enabled: !passwordRoot.reducedMotion;
                     ColorAnimation {
-                        duration: 200
+                        duration: passwordRoot.reducedMotion ? 0 : 200
                         easing.type: Easing.OutCubic
                     }
                 }
 
-                Behavior on scale {
+                Behavior on scale { enabled: !passwordRoot.reducedMotion;
                     NumberAnimation {
-                        duration: 200
+                        duration: passwordRoot.reducedMotion ? 0 : 200
                         easing.type: Easing.OutCubic
                     }
                 }
@@ -580,9 +581,9 @@ Rectangle {
             }
         }
 
-        Behavior on opacity {
+        Behavior on opacity { enabled: !passwordRoot.reducedMotion;
             NumberAnimation {
-                duration: 300
+                duration: passwordRoot.reducedMotion ? 0 : 300
                 easing.type: Easing.OutBack
             }
         }

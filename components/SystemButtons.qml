@@ -6,6 +6,7 @@ Item {
     id: root
 
     property var themeColors: config
+    readonly property bool reducedMotion: config.reducedMotion === "true"
 
     property real rectHeight: 76
     property real rectWidth: 120
@@ -85,9 +86,9 @@ Item {
         scale: btnMouse.pressed && enabledAction ? 0.96 : 1.0
         clip: true
 
-        Behavior on color { ColorAnimation { duration: 140 } }
-        Behavior on border.color { ColorAnimation { duration: 140 } }
-        Behavior on scale { SpringAnimation { spring: 6.5; damping: 0.85 } }
+        Behavior on color { enabled: !root.reducedMotion; ColorAnimation { duration: 140 } }
+        Behavior on border.color { enabled: !root.reducedMotion; ColorAnimation { duration: 140 } }
+        Behavior on scale { enabled: !root.reducedMotion; SpringAnimation { spring: 6.5; damping: 0.85 } }
 
         Row {
             anchors.centerIn: parent
@@ -100,7 +101,7 @@ Item {
                 color: btn.isDestructive && btn.hovered ? root.themeColors.error : root.themeColors.secondary
                 pointSize: 15
 
-                Behavior on color { ColorAnimation { duration: 180 } }
+                Behavior on color { enabled: !root.reducedMotion; ColorAnimation { duration: 180 } }
             }
 
             Text {
