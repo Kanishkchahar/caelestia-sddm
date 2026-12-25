@@ -2,7 +2,7 @@
 
 A minimal SDDM login theme with an asymmetric layout built around a compact floating login, an oversized variable-font clock, your portrait, and daily quotes.
 
-![Preview](preview.jpg)
+![Caelestia login screen with the Volcanic Landscape wallpaper](preview-volcanic.jpg)
 
 ---
 
