@@ -5,22 +5,76 @@ import QtQuick
 Item {
     id: root
 
+    property var themeColors: config
+
     z: 2
 
-    /// Avatar shape: "hexagon" (sleek squircle) or "circle"
-    property string avatarShape: "hexagon"
+    readonly property bool effectsSupported: GraphicsInfo.api !== GraphicsInfo.Software
+    property real popoutHeight: 36
     property bool hovered: false
     property bool isLoading: false
-    signal toggleShape
-    readonly property real targetRadius: root.avatarShape === "circle" ? Math.min(width, height) / 2 : Math.min(width, height) * 0.26
+    property real pointerTiltX: 0
+    property real pointerTiltY: 0
+    readonly property real targetRadius: Math.min(width, height) / 2
 
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onEntered: root.hovered = true
-        onExited: root.hovered = false
-        onClicked: root.toggleShape()
+        onExited: {
+            root.hovered = false;
+            root.pointerTiltX = 0;
+            root.pointerTiltY = 0;
+        }
+        onPositionChanged: function (mouse) {
+            root.pointerTiltX = ((mouse.x / width) - 0.5) * 8;
+            root.pointerTiltY = ((mouse.y / height) - 0.5) * 6;
+        }
+    }
+
+    // A fine orbit gives the portrait a quiet, continuous sense of depth.
+    Item {
+        anchors.centerIn: parent
+        width: parent.width + 28
+        height: width
+        opacity: root.hovered || root.isLoading ? 0.85 : 0.35
+        Behavior on opacity { NumberAnimation { duration: 350 } }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(Qt.color(root.themeColors.secondary).r, Qt.color(root.themeColors.secondary).g, Qt.color(root.themeColors.secondary).b, 0.24)
+        }
+        Item {
+            anchors.fill: parent
+            RotationAnimator on rotation {
+                from: 0
+                to: 360
+                duration: 24000
+                loops: Animation.Infinite
+                running: root.visible
+            }
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: -3
+                width: 6
+                height: 6
+                radius: 3
+                color: root.themeColors.secondary
+            }
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: -2
+                width: 4
+                height: 4
+                radius: 2
+                color: root.themeColors.primary
+            }
+        }
     }
 
     // --- Frosted Glass Backdrop Shape (stays steady on hover) ---
@@ -36,18 +90,7 @@ Item {
             antialiasing: true
             clip: true
             border.width: root.isLoading ? 2.5 : 1.2
-            border.color: root.isLoading ? config.primary : (root.hovered ? "#b8ffffff" : "#58ffffff")
-
-            // Inner subtle glass bezel
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 4
-                radius: Math.max(0, shapeMask.radius - 4)
-                color: "transparent"
-                border.width: 1
-                border.color: "#22ffffff"
-                z: 4
-            }
+            border.color: root.isLoading ? root.themeColors.primary : root.themeColors.outline
 
             SequentialAnimation on opacity {
                 running: root.isLoading
@@ -55,42 +98,12 @@ Item {
                 NumberAnimation { from: 1.0; to: 0.72; duration: 650; easing.type: Easing.InOutSine }
                 NumberAnimation { from: 0.72; to: 1.0; duration: 650; easing.type: Easing.InOutSine }
             }
+
             gradient: Gradient {
                 orientation: Gradient.Vertical
-                GradientStop {
-                    position: 0.0
-                    color: Qt.rgba(
-                        Math.min(1, Qt.color(config.secondary).r * 0.65 + 0.14),
-                        Math.min(1, Qt.color(config.secondary).g * 0.65 + 0.14),
-                        Math.min(1, Qt.color(config.secondary).b * 0.65 + 0.14),
-                        0.32
-                    )
-                }
-                GradientStop {
-                    position: 0.55
-                    color: Qt.rgba(
-                        Qt.color(config.primary).r * 0.6,
-                        Qt.color(config.primary).g * 0.6,
-                        Qt.color(config.primary).b * 0.6,
-                        0.26
-                    )
-                }
-                GradientStop {
-                    position: 1.0
-                    color: Qt.rgba(
-                        Qt.color(config.subComponents).r,
-                        Qt.color(config.subComponents).g,
-                        Qt.color(config.subComponents).b,
-                        0.50
-                    )
-                }
-            }
-
-            Behavior on radius {
-                NumberAnimation {
-                    duration: 240
-                    easing.type: Easing.OutCubic
-                }
+                GradientStop { position: 0.0; color: root.themeColors.subComponents }
+                GradientStop { position: 0.55; color: root.themeColors.subComponents }
+                GradientStop { position: 1.0; color: root.themeColors.subComponents }
             }
 
             Behavior on border.color {
@@ -98,32 +111,13 @@ Item {
             }
         }
 
-        // Fine cyan rim highlight
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.leftMargin: shapeMask.radius * 0.45
-            anchors.rightMargin: shapeMask.radius * 0.45
-            anchors.topMargin: 1
-            height: 1.5
-            radius: 1
-            z: 3
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#00ffffff" }
-                GradientStop { position: 0.5; color: "#70ffffff" }
-                GradientStop { position: 1.0; color: "#00ffffff" }
-            }
-        }
-
-        // Pop-out mask: rounded at the bottom (matching shapeMask), open at the top
+        // The portrait breaks out of the circle above, while its lower edge stays round.
         Item {
             id: popOutMask
             x: 0
-            y: -48
+            y: portraitLayer.y
             width: card3d.width
-            height: card3d.height + 48
+            height: portraitLayer.height
             visible: false
 
             Rectangle {
@@ -144,16 +138,43 @@ Item {
             }
         }
 
-        // Cutout portrait: only this scales up on hover while the backdrop stays fixed
+        // The foreground portrait lifts and tilts over the steady glass backdrop.
+        // A transparent cutout makes the pop-out edge read clearly; ordinary images
+        // still get the same motion while remaining clipped by the avatar frame.
         Item {
+            id: portraitLayer
             x: 0
-            y: -48
+            property real floatOffset: 0
+            y: -root.popoutHeight - (root.hovered ? 8 : 0) - floatOffset
             width: card3d.width
-            height: card3d.height + 48
+            height: card3d.height + root.popoutHeight
             z: 4
-            layer.enabled: true
+            layer.enabled: root.effectsSupported
             layer.effect: OpacityMask {
                 maskSource: popOutMask
+            }
+
+            SequentialAnimation on floatOffset {
+                loops: Animation.Infinite
+                NumberAnimation {
+                    from: 0
+                    to: 2
+                    duration: 1900
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    from: 2
+                    to: 0
+                    duration: 1900
+                    easing.type: Easing.InOutSine
+                }
+            }
+
+            Behavior on y {
+                NumberAnimation {
+                    duration: root.hovered ? 260 : 420
+                    easing.type: Easing.OutCubic
+                }
             }
 
             Image {
@@ -170,16 +191,57 @@ Item {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                width: card3d.width * 0.92
-                height: card3d.height + 28
+                width: card3d.width * 1.22
+                height: card3d.height + root.popoutHeight
                 fillMode: Image.PreserveAspectFit
                 verticalAlignment: Image.AlignBottom
                 mipmap: true
                 smooth: true
                 antialiasing: true
                 asynchronous: true
-                scale: root.hovered ? 1.09 : 1.0
+                scale: root.hovered ? 1.08 : 1.0
                 transformOrigin: Item.Bottom
+                transform: [
+                    Rotation {
+                        origin.x: cutoutImage.width / 2
+                        origin.y: cutoutImage.height
+                        axis.x: 1
+                        axis.y: 0
+                        axis.z: 0
+                        angle: root.hovered ? -4 + root.pointerTiltY : 0
+
+                        Behavior on angle {
+                            NumberAnimation {
+                                duration: 300
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                    },
+                    Rotation {
+                        origin.x: cutoutImage.width / 2
+                        origin.y: cutoutImage.height
+                        axis.x: 0
+                        axis.y: 1
+                        axis.z: 0
+                        angle: root.hovered ? root.pointerTiltX : 0
+
+                        Behavior on angle {
+                            NumberAnimation {
+                                duration: 300
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                    }
+                ]
+                layer.enabled: root.effectsSupported
+                layer.effect: DropShadow {
+                    radius: 20
+                    samples: 25
+                    color: "#b5000000"
+                    horizontalOffset: 0
+                    verticalOffset: 10
+                    transparentBorder: true
+                }
                 onStatusChanged: {
                     if (status === Image.Error)
                         retryTimer.start();

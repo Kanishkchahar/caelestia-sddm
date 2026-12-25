@@ -6,6 +6,8 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    property var themeColors: config
+
     required property bool apEnabled
     required property bool zenActive
     required property bool bgDimmed
@@ -26,12 +28,12 @@ Item {
 
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: 16
+        radius: 14
         color: active
-            ? Qt.rgba(Qt.color(config.secondary).r, Qt.color(config.secondary).g, Qt.color(config.secondary).b, hovered ? 0.28 : 0.20)
-            : Qt.rgba(1, 1, 1, hovered ? 0.10 : 0.05)
+            ? Qt.rgba(Qt.color(root.themeColors.primary).r, Qt.color(root.themeColors.primary).g, Qt.color(root.themeColors.primary).b, hovered ? 0.22 : 0.14)
+            : Qt.rgba(Qt.color(root.themeColors.subComponents).r, Qt.color(root.themeColors.subComponents).g, Qt.color(root.themeColors.subComponents).b, hovered ? 0.95 : 0.65)
         border.width: 1
-        border.color: active ? config.secondary : (hovered ? "#38ffffff" : "#1affffff")
+        border.color: active ? root.themeColors.primary : (hovered ? root.themeColors.primary : root.themeColors.outline)
         scale: tileMouse.pressed ? 0.95 : (hovered ? 1.03 : 1.0)
 
         Behavior on color { ColorAnimation { duration: 160 } }
@@ -40,24 +42,24 @@ Item {
 
         Column {
             anchors.centerIn: parent
-            spacing: 4
+            spacing: 3
 
             MaterialIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: tile.iconText
-                color: tile.active ? config.secondary : config.text
-                opacity: tile.active ? 1.0 : 0.65
-                pointSize: 18
+                color: tile.active ? root.themeColors.primary : root.themeColors.secondary
+                opacity: tile.active ? 1.0 : 0.85
+                pointSize: 15
             }
 
             Text {
                 renderType: Text.QtRendering
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: tile.labelText
-                color: config.text
-                opacity: tile.active ? 0.95 : 0.65
+                color: tile.active ? root.themeColors.primary : root.themeColors.text
+                opacity: tile.active ? 0.95 : 0.75
                 font.family: "Rubik"
-                font.pixelSize: 12
+                font.pixelSize: 10
                 font.weight: tile.active ? Font.Medium : Font.Normal
             }
         }
@@ -75,10 +77,10 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: 0
         spacing: 10
 
-        // 4 Quick Control Tiles
+        // Appearance controls share the power dock.
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -100,7 +102,7 @@ Item {
 
             QuickTile {
                 iconText: "\ue9b0"
-                labelText: "Zen"
+                labelText: "Focus"
                 active: root.zenActive
                 onClicked: root.toggleZen()
             }

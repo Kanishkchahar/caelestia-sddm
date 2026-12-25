@@ -50,7 +50,7 @@ Item {
                     id: titleText
                     renderType: Text.QtRendering
                     anchors.centerIn: parent
-                    text: "caelestiafetch"
+                    text: "archfetch"
                     color: config.secondary
                     font.family: "CaskaydiaCove NF"
                     font.pixelSize: 11
@@ -64,13 +64,18 @@ Item {
         // Logo & Specs
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 20
+            spacing: 18
 
-            Logo {
-                skipIntroAnimation: root.firstInput
+            Image {
+                Layout.preferredWidth: 116
+                Layout.preferredHeight: 116
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: 100
-                Layout.preferredHeight: 72
+                source: "../assets/arch-linux.svg"
+                sourceSize: Qt.size(160, 160)
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                mipmap: true
+                transform: Translate { x: -28 }
             }
 
             ColumnLayout {

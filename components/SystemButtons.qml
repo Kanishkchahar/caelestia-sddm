@@ -5,6 +5,8 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    property var themeColors: config
+
     property real rectHeight: 76
     property real rectWidth: 120
     property real rectRadius: 24
@@ -73,76 +75,42 @@ Item {
         }
 
         Layout.fillWidth: true
-        Layout.preferredHeight: root.rectHeight
-        radius: root.rectRadius
-        color: confirming
-            ? Qt.rgba(Qt.color(config.error).r, Qt.color(config.error).g, Qt.color(config.error).b, 0.28)
-            : Qt.rgba(
-                Math.min(1, Qt.color(config.subComponents).r + (hovered ? 0.14 : 0.08)),
-                Math.min(1, Qt.color(config.subComponents).g + (hovered ? 0.14 : 0.08)),
-                Math.min(1, Qt.color(config.subComponents).b + (hovered ? 0.14 : 0.08)),
-                hovered ? 0.62 : 0.48
-            )
-        border.width: (confirming || isFocused) ? 1.5 : 1
-        border.color: confirming
-            ? config.error
-            : isFocused
-                ? config.primary
-                : hovered
-                    ? "#64ffffff"
-                    : "#32ffffff"
+        Layout.fillHeight: true
+        radius: Math.round(height / 2)
+        color: confirming ? Qt.rgba(Qt.color(root.themeColors.error).r, Qt.color(root.themeColors.error).g, Qt.color(root.themeColors.error).b, 0.18)
+            : (hovered || isFocused ? Qt.rgba(1, 1, 1, 0.10) : "transparent")
+        border.width: isFocused || confirming ? 1 : 0
+        border.color: confirming ? root.themeColors.error : isFocused ? root.themeColors.primary : "transparent"
         opacity: enabledAction ? 1.0 : 0.45
-        scale: btnMouse.pressed && enabledAction ? 0.96 : (hovered && enabledAction ? 1.03 : 1.0)
+        scale: btnMouse.pressed && enabledAction ? 0.96 : 1.0
         clip: true
-        transform: Translate {
-            y: btn.hovered && btn.enabledAction ? -2 : 0
-            Behavior on y { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-        }
 
-        Behavior on color { ColorAnimation { duration: 120 } }
-        Behavior on border.color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: 140 } }
+        Behavior on border.color { ColorAnimation { duration: 140 } }
         Behavior on scale { SpringAnimation { spring: 6.5; damping: 0.85 } }
 
-        // Top Specular Rim Highlight
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.leftMargin: 14
-            anchors.rightMargin: 14
-            anchors.topMargin: 1
-            height: 1.2
-            visible: !btn.confirming
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#00ffffff" }
-                GradientStop { position: 0.5; color: btn.hovered ? "#72ffffff" : "#40ffffff" }
-                GradientStop { position: 1.0; color: "#00ffffff" }
-            }
-        }
-
-        Column {
+        Row {
             anchors.centerIn: parent
-            spacing: 4
+            spacing: 6
             visible: !btn.confirming
 
             MaterialIcon {
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
                 text: btn.iconText
-                color: btn.isDestructive && btn.hovered ? config.error : config.secondary
-                pointSize: 20
+                color: btn.isDestructive && btn.hovered ? root.themeColors.error : root.themeColors.secondary
+                pointSize: 15
 
                 Behavior on color { ColorAnimation { duration: 180 } }
             }
 
             Text {
                 renderType: Text.QtRendering
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
                 text: btn.labelText
-                color: config.text
-                opacity: 0.9
+                color: root.themeColors.text
+                opacity: btn.hovered ? 1.0 : 0.85
                 font.family: "Rubik"
-                font.pixelSize: 13
+                font.pixelSize: 12
                 font.weight: Font.Medium
             }
         }
@@ -150,11 +118,11 @@ Item {
         Text {
             renderType: Text.QtRendering
             anchors.centerIn: parent
-            width: parent.width - 16
+            width: parent.width - 12
             horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
+            elide: Text.ElideRight
             text: btn.confirmText
-            color: config.error
+            color: root.themeColors.error
             font.family: "Rubik"
             font.pixelSize: 12
             font.weight: Font.Medium
@@ -173,44 +141,58 @@ Item {
         }
     }
 
-    RowLayout {
+    Rectangle {
         anchors.fill: parent
-        spacing: 12
+        radius: Math.round(height / 2)
+        color: Qt.rgba(
+            Qt.color(root.themeColors.subComponents).r,
+            Qt.color(root.themeColors.subComponents).g,
+            Qt.color(root.themeColors.subComponents).b,
+            0.72
+        )
+        border.width: 1
+        border.color: "#22ffffff"
 
-        ActionButton {
-            id: sleepBtn
-            index: 0
-            iconText: "\uef44"
-            labelText: root.suspending ? "Sleeping..." : "Sleep"
-            confirmText: "Sleep"
-            needsConfirm: false
-            enabledAction: (typeof sddm !== "undefined" ? sddm.canSuspend : true) && !root.suspending
-            onTriggered: {
-                root.suspending = true;
-                sleepFeedbackTimer.restart();
-                sddm.suspend();
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 4
+            spacing: 4
+
+            ActionButton {
+                id: sleepBtn
+                index: 0
+                iconText: "\uef44"
+                labelText: root.suspending ? "Sleeping..." : "Sleep"
+                confirmText: "Sleep"
+                needsConfirm: false
+                enabledAction: (typeof sddm !== "undefined" && sddm ? sddm.canSuspend : true) && !root.suspending
+                onTriggered: {
+                    root.suspending = true;
+                    sleepFeedbackTimer.restart();
+                    sddm.suspend();
+                }
             }
-        }
 
-        ActionButton {
-            id: rebootBtn
-            index: 1
-            iconText: "\ue863"
-            labelText: "Reboot"
-            confirmText: "Confirm\nreboot"
-            needsConfirm: true
-            onTriggered: sddm.reboot()
-        }
+            ActionButton {
+                id: rebootBtn
+                index: 1
+                iconText: "\ue863"
+                labelText: "Reboot"
+                confirmText: "Confirm?"
+                needsConfirm: true
+                onTriggered: sddm.reboot()
+            }
 
-        ActionButton {
-            id: powerBtn
-            index: 2
-            iconText: "\ue8ac"
-            labelText: "Power"
-            confirmText: "Confirm\npower off"
-            needsConfirm: true
-            isDestructive: true
-            onTriggered: sddm.powerOff()
+            ActionButton {
+                id: powerBtn
+                index: 2
+                iconText: "\ue8ac"
+                labelText: "Power"
+                confirmText: "Confirm?"
+                needsConfirm: true
+                isDestructive: true
+                onTriggered: sddm.powerOff()
+            }
         }
     }
 }

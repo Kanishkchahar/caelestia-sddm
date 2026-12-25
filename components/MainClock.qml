@@ -3,9 +3,14 @@ import QtQuick
 Item {
     id: root
 
+    property var themeColors: config
+
     property bool firstInput
     property real mainCardComponentsOpacity
     property bool ap
+
+    implicitWidth: clockBox.implicitWidth
+    implicitHeight: clockBox.implicitHeight
 
     property real centerScale: 1
     property date currentTime: new Date()
@@ -20,6 +25,14 @@ Item {
             "ROND": 25,
             "opsz": 224 * centerScale
         })
+
+    onApChanged: formatTransition.restart()
+
+    SequentialAnimation {
+        id: formatTransition
+        NumberAnimation { target: clockBox; property: "scale"; to: 0.96; duration: 100; easing.type: Easing.OutCubic }
+        NumberAnimation { target: clockBox; property: "scale"; to: 1; duration: 450; easing.type: Easing.OutBack }
+    }
 
     function calcTopOff(metrics: TextMetrics): real {
         return metrics.tightBoundingRect.y - metrics.boundingRect.y;
@@ -48,7 +61,7 @@ Item {
             font.family: googleSansFlex.name
             font.variableAxes: root.fontAxes
             font.pixelSize: root.hourPx
-            color: config.text
+            color: root.themeColors.text
             text: root.ap ? Qt.formatTime(root.currentTime, "hh AP").split(" ")[0] : Qt.formatTime(root.currentTime, "hh")
 
             TextMetrics {
@@ -62,6 +75,7 @@ Item {
         Item {
             id: spacer
 
+            x: hourText.implicitWidth
             width: 14
             height: 1
         }
@@ -76,8 +90,8 @@ Item {
             font.family: googleSansFlex.name
             font.variableAxes: root.fontAxes
             font.pixelSize: root.minutePx
-            color: Qt.lighter(config.primary, 1.45)
-            opacity: 0.85
+            color: Qt.lighter(root.themeColors.primary, 1.35)
+            opacity: 0.90
             text: Qt.formatTime(root.currentTime, "mm")
 
             TextMetrics {
@@ -95,7 +109,7 @@ Item {
             y: clockBox.implicitHeight - height
 
             radius: Math.round(16 * root.centerScale)
-            color: config.subComponents
+            color: root.themeColors.subComponents
             implicitWidth: minuteMetrics.tightBoundingRect.width
             implicitHeight: apMetrics.tightBoundingRect.height + Math.round(32 * root.centerScale)
 
@@ -114,7 +128,7 @@ Item {
                 font.family: googleSansFlex.name
                 font.variableAxes: root.fontAxes
                 font.pixelSize: root.apPx
-                color: config.text
+                color: root.themeColors.text
                 text: Qt.formatTime(root.currentTime, "AP")
 
                 TextMetrics {

@@ -4,8 +4,11 @@ import QtQuick
 Item {
     id: root
 
+    property var themeColors: config
+
     property alias color: quote.color
     property alias maxWidth: quote.width
+    property bool centered: false
     property var quotesList: []
     property int currentIndex: -1
     property string pendingQuote: ""
@@ -20,24 +23,31 @@ Item {
         currentIndex = idx;
         if (quote.text === "") {
             quote.text = quotesList[idx].text;
-            author.text = "— " + quotesList[idx].author;
+            author.text = "" + quotesList[idx].author;
         } else {
             pendingQuote = quotesList[idx].text;
-            pendingAuthor = "— " + quotesList[idx].author;
+            pendingAuthor = "" + quotesList[idx].author;
             quoteFadeAnim.restart();
         }
     }
 
     SequentialAnimation {
         id: quoteFadeAnim
-        NumberAnimation { target: quoteColumn; property: "opacity"; to: 0.0; duration: 140; easing.type: Easing.OutQuad }
+        ParallelAnimation {
+            NumberAnimation { target: quoteColumn; property: "opacity"; to: 0; duration: 160; easing.type: Easing.InCubic }
+            NumberAnimation { target: quoteMotion; property: "y"; to: -12; duration: 160; easing.type: Easing.InCubic }
+        }
         ScriptAction {
             script: {
                 quote.text = root.pendingQuote;
                 author.text = root.pendingAuthor;
             }
         }
-        NumberAnimation { target: quoteColumn; property: "opacity"; to: 1.0; duration: 220; easing.type: Easing.InOutQuad }
+        PropertyAction { target: quoteMotion; property: "y"; value: 16 }
+        ParallelAnimation {
+            NumberAnimation { target: quoteColumn; property: "opacity"; to: 1; duration: 360; easing.type: Easing.OutCubic }
+            NumberAnimation { target: quoteMotion; property: "y"; to: 0; duration: 480; easing.type: Easing.OutExpo }
+        }
     }
 
     anchors.fill: parent
@@ -77,83 +87,52 @@ Item {
 
     Column {
         id: quoteColumn
-        anchors.centerIn: parent
-        spacing: 12
-
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: quoteTagRow.implicitWidth + 16
-            height: 24
-            radius: 12
-            color: Qt.rgba(Qt.color(config.primary).r, Qt.color(config.primary).g, Qt.color(config.primary).b, 0.20)
-            border.width: 1
-            border.color: "#28ffffff"
-
-            Row {
-                id: quoteTagRow
-                anchors.centerIn: parent
-                spacing: 5
-
-                MaterialIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "\ue244"
-                    color: config.secondary
-                    pointSize: 14
-                }
-
-                Text {
-                    renderType: Text.QtRendering
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "DAILY NOTE"
-                    color: config.secondary
-                    font.family: "CaskaydiaCove NF"
-                    font.pixelSize: 10
-                    font.bold: true
-                    font.letterSpacing: 1.2
-                }
-            }
-        }
+        transform: Translate { id: quoteMotion }
+        anchors.left: root.centered ? undefined : parent.left
+        anchors.horizontalCenter: root.centered ? parent.horizontalCenter : undefined
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 14
 
         Text {
-            id: quote
-
-            renderType: Text.QtRendering
-            width: 100
-            text: ""
-            color: config.text
-            font.pixelSize: 21
+            visible: !root.centered
+            text: "A LITTLE PERSPECTIVE"
+            color: root.themeColors.secondary
+            opacity: 0.55
             font.family: "Rubik"
-            font.italic: true
-            lineHeight: 1.42
-            lineHeightMode: Text.ProportionalHeight
-            wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+            font.pixelSize: 11
+            font.letterSpacing: 3
         }
-
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(quote.width, author.implicitWidth + 28)
-            height: 30
-            radius: 15
-            antialiasing: true
-            color: Qt.rgba(1, 1, 1, 0.06)
-            border.width: 1
-            border.color: "#1effffff"
-
+        Text {
+            id: quote
+            renderType: Text.QtRendering
+            width: 770
+            horizontalAlignment: root.centered ? Text.AlignHCenter : Text.AlignLeft
+            color: root.themeColors.text
+            font.pixelSize: root.centered ? (text.length > 100 ? 22 : 26) : (text.length > 120 ? 28 : 32)
+            font.family: "serif"
+            font.italic: true
+            lineHeight: 1.2
+            wrapMode: Text.WordWrap
+            maximumLineCount: 3
+            elide: Text.ElideRight
+        }
+        Row {
+            anchors.horizontalCenter: root.centered ? parent.horizontalCenter : undefined
+            spacing: 12
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 22; height: 1
+                color: root.themeColors.secondary
+                opacity: 0.5
+            }
             Text {
                 id: author
-
-                renderType: Text.QtRendering
-                anchors.centerIn: parent
-                width: Math.min(quote.width - 16, implicitWidth)
-                text: ""
-                color: config.secondary
+                width: root.centered ? undefined : quote.width - 100
+                color: root.themeColors.secondary
+                opacity: 0.72
                 font.pixelSize: 13
                 font.family: "Rubik"
-                font.weight: Font.Medium
                 elide: Text.ElideRight
-                horizontalAlignment: Text.AlignHCenter
             }
         }
     }

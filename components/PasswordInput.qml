@@ -7,6 +7,9 @@ import "shapes/shapes/morph.js" as Morph
 
 Rectangle {
     id: passwordRoot
+
+    property var themeColors: config
+    property real fieldWidth: 380
     color: "transparent"
     implicitWidth: inputRect.width
     implicitHeight: inputRect.height
@@ -81,17 +84,17 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
 
         color: Qt.rgba(
-            Math.min(1, Qt.color(config.subComponents).r + 0.08),
-            Math.min(1, Qt.color(config.subComponents).g + 0.08),
-            Math.min(1, Qt.color(config.subComponents).b + 0.08),
-            inputRect.buffer !== "" ? 0.64 : 0.50
+            Qt.color(passwordRoot.themeColors.subComponents).r,
+            Qt.color(passwordRoot.themeColors.subComponents).g,
+            Qt.color(passwordRoot.themeColors.subComponents).b,
+            0.72
         )
-        radius: 30
-        width: (inputRect.isLoading || inputRect.buffer === "") ? 340 : 420
-        height: 54
-        scale: inputRect.buffer !== "" ? 1.02 : 1.0
+        radius: 24
+        width: passwordRoot.fieldWidth
+        height: 48
+        scale: 1.0
         border.width: (inputRect.buffer !== "" || inputRect.loginFailed) ? 1.5 : 1
-        border.color: inputRect.loginFailed ? config.error : (inputRect.buffer !== "" ? config.primary : "#34ffffff")
+        border.color: inputRect.loginFailed ? passwordRoot.themeColors.error : (inputRect.buffer !== "" ? passwordRoot.themeColors.primary : passwordRoot.themeColors.outline)
         opacity: inputRect.firstInput ? 0 : inputRect.mainCardComponentsOpacity
 
         Rectangle {
@@ -139,11 +142,11 @@ Rectangle {
             renderType: Text.QtRendering
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 17
+            anchors.leftMargin: 16
             font.family: "Material Symbols Rounded"
-            font.pointSize: 16
+            font.pointSize: 14
             text: "\ue897"
-            color: config.secondary
+            color: passwordRoot.themeColors.secondary
             opacity: inputRect.buffer !== "" ? 1 : 0.7
             visible: !inputRect.isLoading
 
@@ -159,7 +162,7 @@ Rectangle {
             property int index: 0
             property var shapeGetters: [MaterialShapes.getGem, MaterialShapes.getSunny, MaterialShapes.getCookie4Sided, MaterialShapes.getCookie6Sided, MaterialShapes.getVerySunny]
             opacity: inputRect.isLoading ? 1 : 0
-            color: config.secondary
+            color: passwordRoot.themeColors.secondary
 
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
@@ -282,9 +285,9 @@ Rectangle {
             Text {
                 renderType: Text.QtRendering
                 anchors.centerIn: parent
-                font.pointSize: 12
-                text: inputRect.isLoading ? "Authenticating..." : "Enter your password"
-                color: config.secondary
+                font.pointSize: 11
+                text: inputRect.isLoading ? "Authenticating..." : "Password"
+                color: passwordRoot.themeColors.secondary
                 opacity: inputRect.buffer === "" ? 0.75 : 0
                 font.family: "Rubik"
 
@@ -303,7 +306,7 @@ Rectangle {
                 anchors.right: parent.right
                 horizontalAlignment: Text.AlignHCenter
                 text: inputRect.buffer
-                color: config.text
+                color: passwordRoot.themeColors.text
                 font.family: "CaskaydiaCove NF"
                 font.pointSize: 12
                 elide: Text.ElideLeft
@@ -351,7 +354,7 @@ Rectangle {
                         preferredRendererType: Shape.CurveRenderer
 
                         ShapePath {
-                            fillColor: config.secondary
+                            fillColor: passwordRoot.themeColors.secondary
                             strokeColor: "transparent"
                             strokeWidth: 0
 
@@ -464,7 +467,7 @@ Rectangle {
                     font.family: "Material Symbols Rounded"
                     font.pointSize: 15
                     text: passwordRoot.showPassword ? "\ue8f5" : "\ue8f4"
-                    color: passwordRoot.showPassword ? config.primary : config.secondary
+                    color: passwordRoot.showPassword ? passwordRoot.themeColors.primary : passwordRoot.themeColors.secondary
                     opacity: revealMouse.containsMouse ? 1.0 : 0.75
                 }
 
@@ -492,7 +495,7 @@ Rectangle {
                     font.family: "Material Symbols Rounded"
                     font.pointSize: 15
                     text: "\ue5cd"
-                    color: config.secondary
+                    color: passwordRoot.themeColors.secondary
                     opacity: clearMouse.containsMouse ? 1.0 : 0.75
                 }
 
@@ -510,11 +513,11 @@ Rectangle {
             id: inputButtonShape
 
             radius: 48
-            width: inputRect.height - 7
-            height: inputRect.height - 7
+            width: inputRect.height - 10
+            height: inputRect.height - 10
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.rightMargin: 4
+            anchors.rightMargin: 5
             color: "transparent"
 
             property var shapeGetters: [MaterialShapes.getCircle, MaterialShapes.getArrow]
@@ -526,17 +529,17 @@ Rectangle {
                 implicitWidth: inputButtonShape.height / 2 * 2.1
                 implicitHeight: inputButtonShape.height / 2 * 2.1
                 roundedPolygon: inputRect.buffer === "" ? inputButtonShape.shapeGetters[0]() : inputButtonShape.shapeGetters[1]()
-                color: inputRect.buffer === "" ? config.inverseOnSurface : config.secondary
+                color: passwordRoot.themeColors.primary
                 y: -1
 
                 Text {
                     renderType: Text.QtRendering
                     anchors.centerIn: parent
                     font.family: "Material Symbols Rounded"
-                    font.pointSize: 24
+                    font.pointSize: 18
                     rotation: -90
                     text: "\ue941"
-                    color: config.text
+                    color: passwordRoot.themeColors.onPrimary
                     opacity: inputRect.buffer === "" ? 1 : 0
                     Behavior on opacity {
                         NumberAnimation {

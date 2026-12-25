@@ -4,6 +4,8 @@ import QtQuick
 Item {
     id: root
 
+    property var themeColors: config
+
     property bool expanded: false
     property int count: sessionModel ? sessionModel.count : 0
     property var items: []
@@ -66,13 +68,13 @@ Item {
         topRightRadius: 5
         bottomRightRadius: 5
         color: Qt.rgba(
-            Math.min(1, Qt.color(config.subComponents).r + 0.08),
-            Math.min(1, Qt.color(config.subComponents).g + 0.08),
-            Math.min(1, Qt.color(config.subComponents).b + 0.08),
+            Math.min(1, Qt.color(root.themeColors.subComponents).r + 0.08),
+            Math.min(1, Qt.color(root.themeColors.subComponents).g + 0.08),
+            Math.min(1, Qt.color(root.themeColors.subComponents).b + 0.08),
             0.50
         )
         border.width: 1
-        border.color: "#32ffffff"
+        border.color: root.themeColors.outline
 
         width: 210
 
@@ -105,7 +107,7 @@ Item {
                 font.family: "Material Symbols Rounded"
                 font.pointSize: 16
                 text: "widgets"
-                color: config.primary
+                color: root.themeColors.primary
             }
 
             Text {
@@ -115,7 +117,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: labelRect.width - 52
                 text: root.currentText
-                color: config.text
+                color: root.themeColors.text
                 font.pixelSize: 14
                 font.family: "Rubik"
                 elide: Text.ElideRight
@@ -145,7 +147,7 @@ Item {
         anchors.bottom: parent.bottom
         topLeftRadius: rad
         bottomLeftRadius: rad
-        color: config.primary
+        color: root.themeColors.subComponents
 
         width: height
 
@@ -171,7 +173,7 @@ Item {
             font.family: "Material Symbols Rounded"
             font.pointSize: 18
             text: "expand_more"
-            color: config.onPrimary
+            color: root.themeColors.secondary
             rotation: root.expanded ? 180 : 0
 
             Behavior on anchors.horizontalCenterOffset {
@@ -203,13 +205,13 @@ Item {
 
         visible: opacity > 0
         color: Qt.rgba(
-            Math.min(1, Qt.color(config.subComponents).r + 0.06),
-            Math.min(1, Qt.color(config.subComponents).g + 0.06),
-            Math.min(1, Qt.color(config.subComponents).b + 0.06),
-            0.92
+            Math.min(1, Qt.color(root.themeColors.subComponents).r + 0.06),
+            Math.min(1, Qt.color(root.themeColors.subComponents).g + 0.06),
+            Math.min(1, Qt.color(root.themeColors.subComponents).b + 0.06),
+            1.0
         )
         radius: 18
-        border.color: "#38ffffff"
+        border.color: root.themeColors.outline
         border.width: 1
 
         anchors.top: labelRect.bottom
@@ -260,8 +262,8 @@ Item {
                 height: 34
                 radius: 12
                 color: isSelected
-                    ? Qt.rgba(Qt.color(config.primary).r, Qt.color(config.primary).g, Qt.color(config.primary).b, hovered ? 0.42 : 0.30)
-                    : (hovered ? Qt.rgba(1, 1, 1, 0.09) : "transparent")
+                    ? Qt.rgba(Qt.color(root.themeColors.primary).r, Qt.color(root.themeColors.primary).g, Qt.color(root.themeColors.primary).b, hovered ? 0.42 : 0.30)
+                    : (hovered ? Qt.rgba(Qt.color(root.themeColors.primary).r, Qt.color(root.themeColors.primary).g, Qt.color(root.themeColors.primary).b, 0.12) : "transparent")
 
                 Behavior on color {
                     ColorAnimation {
@@ -290,7 +292,7 @@ Item {
                     anchors.leftMargin: 12
                     anchors.rightMargin: 8
                     text: root.items[delegateItem.index]
-                    color: delegateItem.isSelected ? config.text : Qt.rgba(Qt.color(config.text).r, Qt.color(config.text).g, Qt.color(config.text).b, 0.85)
+                    color: delegateItem.isSelected ? root.themeColors.text : Qt.rgba(Qt.color(root.themeColors.text).r, Qt.color(root.themeColors.text).g, Qt.color(root.themeColors.text).b, 0.85)
                     font.pixelSize: 13
                     font.family: "Rubik"
                     font.weight: delegateItem.isSelected ? Font.Medium : Font.Normal
@@ -306,7 +308,7 @@ Item {
                     font.family: "Material Symbols Rounded"
                     font.pointSize: 15
                     text: "\ue5ca"
-                    color: config.secondary
+                    color: root.themeColors.secondary
                 }
             }
         }
