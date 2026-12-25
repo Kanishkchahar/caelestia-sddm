@@ -88,7 +88,7 @@ Rectangle {
             Qt.color(passwordRoot.themeColors.subComponents).r,
             Qt.color(passwordRoot.themeColors.subComponents).g,
             Qt.color(passwordRoot.themeColors.subComponents).b,
-            0.72
+            0.94
         )
         radius: 24
         width: passwordRoot.fieldWidth
@@ -289,7 +289,7 @@ Rectangle {
                 font.pointSize: 11
                 text: inputRect.isLoading ? "Authenticating..." : "Password"
                 color: passwordRoot.themeColors.secondary
-                opacity: inputRect.buffer === "" ? 0.75 : 0
+                opacity: inputRect.buffer === "" ? 1 : 0
                 font.family: "Rubik"
 
                 Behavior on opacity { enabled: !passwordRoot.reducedMotion;

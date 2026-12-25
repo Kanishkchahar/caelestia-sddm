@@ -14,6 +14,20 @@ Item {
     property int currentIndex: -1
     property string pendingQuote: ""
     property string pendingAuthor: ""
+    readonly property int maxQuoteLines: 2
+
+    function quotePixelSize(length) {
+        return centered ? (length > 100 ? 22 : 26) : (length > 120 ? 28 : 32);
+    }
+
+    function fittingQuotes(entries) {
+        return entries.filter(function (entry) {
+            if (!entry || typeof entry.text !== "string" || !entry.text.trim())
+                return false;
+            quoteMeasure.text = entry.text;
+            return quoteMeasure.lineCount <= maxQuoteLines && quoteMeasure.contentWidth <= quoteMeasure.width;
+        });
+    }
 
     function nextQuote() {
         if (!quotesList || quotesList.length === 0)
@@ -62,8 +76,10 @@ Item {
                     try {
                         if (xhr.responseText) {
                             const data = JSON.parse(xhr.responseText);
-                            if (data && data.length > 0) {
-                                root.quotesList = data;
+                            if (Array.isArray(data)) {
+                                root.quotesList = root.fittingQuotes(data);
+                            }
+                            if (root.quotesList.length > 0) {
                                 root.nextQuote();
                                 return;
                             }
@@ -71,19 +87,30 @@ Item {
                     } catch (e) {
                         console.log("Quotes fallback used:", e);
                     }
-                    root.quotesList = [
+                    root.quotesList = root.fittingQuotes([
                         { text: "What we think, we become.", author: "Buddha" },
                         { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
                         { text: "Well begun is half done.", author: "Aristotle" },
                         { text: "Focus is saying no to a hundred good ideas.", author: "Steve Jobs" },
                         { text: "Talk is cheap. Show me the code.", author: "Linus Torvalds" },
                         { text: "The only true wisdom is in knowing you know nothing.", author: "Socrates" }
-                    ];
+                    ]);
                     root.nextQuote();
                 }
             };
             xhr.send();
         }
+    }
+
+    Text {
+        id: quoteMeasure
+        visible: false
+        width: quote.width
+        renderType: quote.renderType
+        font.family: quote.font.family
+        font.italic: quote.font.italic
+        font.pixelSize: root.quotePixelSize(text.length)
+        wrapMode: quote.wrapMode
     }
 
     Column {
@@ -109,12 +136,12 @@ Item {
             width: 770
             horizontalAlignment: root.centered ? Text.AlignHCenter : Text.AlignLeft
             color: root.themeColors.text
-            font.pixelSize: root.centered ? (text.length > 100 ? 22 : 26) : (text.length > 120 ? 28 : 32)
+            font.pixelSize: root.quotePixelSize(text.length)
             font.family: "serif"
             font.italic: true
             lineHeight: 1.2
             wrapMode: Text.WordWrap
-            maximumLineCount: 3
+            maximumLineCount: root.maxQuoteLines
             elide: Text.ElideRight
         }
         Row {

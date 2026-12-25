@@ -7,7 +7,7 @@ Item {
 
     property var themeColors: config
     readonly property bool reducedMotion: config.reducedMotion === "true"
-    property color backdropColor: "#a52b32"
+    property color backdropColor: "#713522"
 
     property real loadingPulse: 1
     scale: loadingPulse
@@ -30,8 +30,8 @@ Item {
 
     MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.NoButton
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
         onEntered: root.hovered = true
         onExited: {
             root.hovered = false;
@@ -39,56 +39,11 @@ Item {
             root.pointerTiltY = 0;
         }
         onPositionChanged: function (mouse) {
-            root.pointerTiltX = ((mouse.x / width) - 0.5) * 8;
-            root.pointerTiltY = ((mouse.y / height) - 0.5) * 6;
+            root.pointerTiltX = ((mouse.x / width) - 0.5) * 6;
+            root.pointerTiltY = ((mouse.y / height) - 0.5) * 4;
         }
     }
 
-    // A fine orbit gives the portrait a quiet, continuous sense of depth.
-    Item {
-        anchors.centerIn: parent
-        width: parent.width + 28
-        height: width
-        opacity: root.hovered || root.isLoading ? 0.85 : 0.35
-        Behavior on opacity { enabled: !root.reducedMotion; NumberAnimation { duration: 350 } }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: width / 2
-            color: "transparent"
-            border.width: 1
-            border.color: Qt.rgba(Qt.color(root.themeColors.secondary).r, Qt.color(root.themeColors.secondary).g, Qt.color(root.themeColors.secondary).b, 0.24)
-        }
-        Item {
-            anchors.fill: parent
-            RotationAnimator on rotation {
-                from: 0
-                to: 360
-                duration: 24000
-                loops: Animation.Infinite
-                running: root.visible && !root.reducedMotion
-            }
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: -3
-                width: 6
-                height: 6
-                radius: 3
-                color: root.themeColors.secondary
-            }
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: -2
-                width: 4
-                height: 4
-                radius: 2
-                color: root.themeColors.primary
-            }
-        }
-    }
-
-    // --- Frosted Glass Backdrop Shape (stays steady on hover) ---
     Item {
         id: card3d
         anchors.fill: parent
@@ -99,23 +54,10 @@ Item {
             anchors.fill: parent
             radius: root.targetRadius
             antialiasing: true
-            clip: true
-            border.width: root.isLoading ? 2.5 : 1.2
-            border.color: root.isLoading ? root.themeColors.primary : root.themeColors.outline
-
-            SequentialAnimation on opacity {
-                running: root.isLoading && !root.reducedMotion
-                loops: Animation.Infinite
-                NumberAnimation { from: 1.0; to: 0.72; duration: 650; easing.type: Easing.InOutSine }
-                NumberAnimation { from: 0.72; to: 1.0; duration: 650; easing.type: Easing.InOutSine }
-            }
-
-            gradient: Gradient {
-                orientation: Gradient.Vertical
-                GradientStop { position: 0.0; color: root.backdropColor }
-                GradientStop { position: 0.55; color: root.backdropColor }
-                GradientStop { position: 1.0; color: root.backdropColor }
-            }
+            color: root.backdropColor
+            border.width: 1.5
+            border.color: root.hovered || root.isLoading ? root.themeColors.primary
+                : Qt.darker(root.themeColors.primary, 1.2)
 
             Behavior on border.color { enabled: !root.reducedMotion;
                 ColorAnimation { duration: 220 }
@@ -149,37 +91,19 @@ Item {
             }
         }
 
-        // The foreground portrait lifts and tilts over the steady glass backdrop.
+        // The foreground portrait lifts and tilts over the steady backdrop.
         // A transparent cutout makes the pop-out edge read clearly; ordinary images
         // still get the same motion while remaining clipped by the avatar frame.
         Item {
             id: portraitLayer
             x: 0
-            property real floatOffset: 0
-            y: -root.popoutHeight - ((root.hovered && !root.reducedMotion) ? 8 : 0) - floatOffset
+            y: -root.popoutHeight - ((root.hovered && !root.reducedMotion) ? 5 : 0)
             width: card3d.width
             height: card3d.height + root.popoutHeight
             z: 4
             layer.enabled: root.effectsSupported
             layer.effect: OpacityMask {
                 maskSource: popOutMask
-            }
-
-            SequentialAnimation on floatOffset {
-                running: !root.reducedMotion
-                loops: Animation.Infinite
-                NumberAnimation {
-                    from: 0
-                    to: 2
-                    duration: 1900
-                    easing.type: Easing.InOutSine
-                }
-                NumberAnimation {
-                    from: 2
-                    to: 0
-                    duration: 1900
-                    easing.type: Easing.InOutSine
-                }
             }
 
             Behavior on y { enabled: !root.reducedMotion;
@@ -211,7 +135,7 @@ Item {
                 smooth: true
                 antialiasing: true
                 asynchronous: true
-                scale: (root.hovered && !root.reducedMotion) ? 1.08 : 1.0
+                scale: (root.hovered && !root.reducedMotion) ? 1.035 : 1.0
                 transformOrigin: Item.Bottom
                 transform: [
                     Rotation {
@@ -220,7 +144,7 @@ Item {
                         axis.x: 1
                         axis.y: 0
                         axis.z: 0
-                        angle: (root.hovered && !root.reducedMotion) ? -4 + root.pointerTiltY : 0
+                        angle: (root.hovered && !root.reducedMotion) ? -2 + root.pointerTiltY : 0
 
                         Behavior on angle { enabled: !root.reducedMotion;
                             NumberAnimation {

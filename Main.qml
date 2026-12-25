@@ -11,12 +11,12 @@ Rectangle {
     color: "#12100e"
 
     readonly property var ink: ({
-        text: "#f2ebe1", secondary: "#b2a596", primary: "#d6505b",
-        onPrimary: "#fff3ef", subComponents: "#241f1b", outline: "#3d342c",
-        inverseOnSurface: "#d6505b", error: "#f28b82"
+        text: "#f2ebe1", secondary: "#b2a596", primary: "#d99a5e",
+        onPrimary: "#241812", subComponents: "#241f1b", outline: "#3d342c",
+        inverseOnSurface: "#d99a5e", error: "#f28b82"
     })
     readonly property var light: ({
-        text: "#f7efe4", secondary: "#dfd0bc", primary: "#d6505b",
+        text: "#f7efe4", secondary: "#dfd0bc", primary: "#b7804f",
         onPrimary: "#241812", subComponents: "#2a211b", outline: "#40ffffff",
         inverseOnSurface: "#685348", error: "#ffb4a0"
     })
@@ -157,6 +157,11 @@ Rectangle {
         anchors.fill: parent
         clip: true
         opacity: root.artReveal
+        scale: root.loginComplete && !root.reducedMotion ? 1.025 : 1
+        Behavior on scale {
+            enabled: !root.reducedMotion
+            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+        }
 
         AnimatedImage {
             id: wallpaper
@@ -201,7 +206,15 @@ Rectangle {
         width: 1920; height: 1080
         anchors.centerIn: parent
         scale: root.responsiveScale * Math.min(root.cardScale, 1.08)
-        opacity: root.reveal
+        enabled: !root.loginComplete
+        opacity: root.reveal * handoffOpacity
+
+        // SDDM can close the greeter as soon as authentication succeeds.
+        property real handoffOpacity: root.loginComplete ? 0 : 1
+        Behavior on handoffOpacity {
+            enabled: !root.reducedMotion
+            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+        }
 
         // Large clock anchors the open side of the composition.
         Item {
@@ -262,7 +275,7 @@ Rectangle {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 194
+                y: 202
                 text: userPicker.currentText + (userModel && userModel.count > 1 ? "  ⇄" : "")
                 font.family: sans.name
                 font.pixelSize: 20
@@ -333,21 +346,17 @@ Rectangle {
                 selectedIndex: root.sessionIndex
                 onSelectedIndexChanged: root.sessionIndex = selectedIndex
             }
+        }
 
-            // Keep system actions aligned with the login they belong to.
-            Item {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 408
-                width: parent.width
-                height: 46
-                SystemButtons {
-                    id: powerButtons
-                    themeColors: root.ink
-                    focusedIndex: root.powerFocusIndex
-                    rectHeight: 46
-                    rectRadius: 23
-                }
-            }
+        SystemButtons {
+            id: powerButtons
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 54
+            enabled: !root.loading && !root.loginComplete
+            opacity: root.formReveal
+            themeColors: root.ink
+            focusedIndex: root.powerFocusIndex
         }
 
         BatteryStatus {
@@ -359,7 +368,7 @@ Rectangle {
 
         // The minimal preset omits the quote.
         Item {
-            x: 104; y: 634; width: 780; height: 166
+            x: 104; y: 634; width: 690; height: 166
             opacity: root.themeLayout === "minimal" ? 0 : root.artReveal
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration: 400 } }
@@ -376,18 +385,6 @@ Rectangle {
                 onClicked: quoteWidget.nextQuote()
             }
         }
-
-
-    }
-    // Fade only after SDDM confirms success; authentication itself is never delayed.
-    Rectangle {
-        objectName: "successFade"
-        anchors.fill: parent
-        z: 100
-        color: root.color
-        opacity: root.loginComplete ? 1 : 0
-        visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: root.reducedMotion ? 0 : 450 } }
     }
     ComboBox {
         id: userPicker

@@ -8,16 +8,16 @@ A minimal SDDM login theme with an asymmetric layout built around a compact floa
 
 ## ✨ Features
 
-- **Red accents:** Portrait backdrop, password action, focus borders, and clock minutes share a red palette.
-- **Login feedback:** The portrait gently pulses during authentication; successful login fades the screen out. SDDM may close the greeter before the fade finishes.
+- **Amber accents:** The portrait ring, password action, focus borders, and clock minutes use warm amber.
+- **Login feedback:** The portrait gently pulses during authentication. On success, the controls fade out while the wallpaper zooms slightly. SDDM may close the greeter before the transition finishes.
 - **Keyboard layout:** The current layout appears above the password field. Click it to cycle layouts when SDDM supports switching.
 - **Low battery:** System batteries at 20% or below show a warning and charging status, refreshed every 30 seconds. Missing battery data and peripheral batteries stay hidden.
-- **Reduced motion:** Set `reducedMotion=true` in `theme.conf` to disable entrance motion, wallpaper animation/video, portrait movement, quote transitions, and the success fade.
+- **Reduced motion:** Set `reducedMotion=true` in `theme.conf` to disable entrance motion, wallpaper animation/video, portrait movement, quote transitions, and the animated login handoff.
 
 - **Floating login:** A pop-out portrait, username switcher, steady password field, reveal/clear actions, session selection, and Caps Lock/error feedback.
 - **Clock and date:** Variable-font clock with 12/24-hour switching by clicking the clock.
 - **Daily quotes:** Click the quote below the clock to cycle to a new one.
-- **Coordinated motion:** Staggered entrance, sliding/fading quote changes, spring hover responses, portrait tilt, a slow orbital accent, and gentle pointer-driven wallpaper movement.
+- **Coordinated motion:** Staggered entrance, sliding/fading quote changes, spring hover responses, portrait tilt, and gentle pointer-driven wallpaper movement.
 - **Power dock:** Sleep, reboot, and power off beneath the login form. Reboot and power off require confirmation.
 - **Minimal preset:** Hides the quote while keeping login and power controls available. Set `layout=minimal` to hide the quote, or `layout=bento` to show the full layout.
 - **Adaptive scaling:** The composition scales together across laptop and HiDPI displays. Software rendering keeps the portrait visible without shader effects.
