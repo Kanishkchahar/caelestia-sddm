@@ -153,7 +153,8 @@ if [ "$(realpath "$WALLPAPER_PATH")" != "$(realpath "$DEFAULT_WALLPAPER")" ]; th
 else
     echo "✓ Using default wallpaper."
 fi
-cp -f "$SCRIPT_DIR/assets/background.jpg" "$SCRIPT_DIR/assets/background"
+# assets/background is a symlink to background.jpg, which the greeter loads.
+# Copying onto the symlink resolves the destination to the same file and fails.
 echo ""
 
 # ── 2. Profile Picture ───────────────────────────────────
@@ -174,8 +175,7 @@ fi
 if [ "$(realpath "$AVATAR_PATH")" != "$(realpath "$DEFAULT_AVATAR")" ]; then
     echo "Copying avatar into setup..."
     cp "$AVATAR_PATH" "$SCRIPT_DIR/assets/avatar.jpg"
-    rm -f "$SCRIPT_DIR/assets/avatar-cutout.png"
-    echo "✓ Avatar saved as assets/avatar.jpg"
+    echo "✓ Avatar saved as assets/avatar.jpg (existing transparent cutout kept if present)"
 else
     echo "✓ Using default avatar."
 fi

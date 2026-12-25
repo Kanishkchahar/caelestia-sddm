@@ -1,6 +1,6 @@
 # Caelestia SDDM
 
-A modern, Hyprland-inspired frosted-glass SDDM login theme with neutral translucent panels, subtle white outlines, a 3D pop-out avatar, floating dashboard widgets, fluid spring animations, and adaptive HiDPI scaling.
+A minimal SDDM login theme built around a warm editorial login panel, an oversized variable-font clock, your portrait, and daily quotes.
 
 ![Preview](preview.jpg)
 
@@ -8,16 +8,18 @@ A modern, Hyprland-inspired frosted-glass SDDM login theme with neutral transluc
 
 ## ✨ Features
 
-- **Hyprland-Inspired Glass UI:** Blurred, neutral translucent panels that pick up the wallpaper colors, with subtle white outlines and responsive spring hover animations.
-- **3D Pop-Out Avatar:** Transparent cutout portrait popping out of a frosted squircle/circle backdrop (`assets/avatar-cutout.png`, with automatic fallback to `avatar.jpg`). Click the avatar or quick toggle to switch between **Squircle** and **Circle**.
-- **Hero Clock & Date:** Variable-font clock with dynamic greeting (`GOOD MORNING/AFTERNOON/EVENING/NIGHT`), live seconds, and click-to-toggle `12H / 24H` mode.
-- **4-Corner Bento Widgets:**
-  - **Top-Left:** System status pill (hostname, clickable keyboard layout switcher, live `CAPS` indicator) + **Year Progress** card.
-  - **Bottom-Left:** Interactive **Calendar** (month navigation + date selection) + **`caelestiafetch.sh`** (WM, user, OS, hostname, and interactive theme palette inspector).
-  - **Top-Right:** Clickable **Keyboard Hints** pill (`Enter`, `Esc`, `↑↓`) + **Analog & Digital Clock** card.
-  - **Bottom-Right:** **Quick Controls** (day progress bar + `12H/24H`, `Blur`, `Pulse` cascading wave, and `Squircle/Circle` toggles), **Dynamic Quotes** (`config/quotes.json` with smooth crossfade), and **Power Dock** (`Sleep`, `Reboot`, `Power` with 2-step confirmation).
-- **Direct Login & Adaptive HiDPI Scaling:** Ready for typing immediately on load and scales cleanly across 1080p, 1440p, and 4K displays (`layout=bento` or `layout=minimal`).
-- **Custom Wallpaper, Video & Avatar:** Supports static wallpapers, optional video backgrounds (`backgroundVideoEnabled=true`), and interactive setup via `./install.sh`.
+- **Dedicated login panel:** A pop-out portrait, username switcher, steady password field, reveal/clear actions, session selection, and Caps Lock/error feedback.
+- **Clock and date:** Variable-font clock with 12/24-hour switching from the top appearance controls.
+- **Daily quotes:** Click the quote in the artwork panel to cycle to a new one.
+- **Coordinated motion:** Staggered entrance, sliding/fading quote changes, panel highlight sweeps, spring hover responses, portrait tilt, a slow orbital accent, and gentle pointer-driven wallpaper movement.
+- **Grouped controls:** Clock format, wallpaper dimming, and Focus mode above the login panel; sleep, reboot, and power off below it. Reboot and power off require confirmation.
+- **Focus mode:** Smoothly hides the quote while keeping login and all controls available. Set `layout=minimal` to start in Focus mode, or `layout=bento` to show the full layout.
+- **Adaptive scaling:** The composition scales together across laptop and HiDPI displays. Software rendering keeps the portrait visible without shader effects.
+- **Personal assets:** Existing wallpaper and avatar support, optional video backgrounds (`backgroundVideoEnabled=true`), and setup through `./install.sh`.
+
+### Keyboard controls
+
+Type to enter your password; Enter submits, Esc clears or dismisses, and Ctrl+Backspace clears the full password. Use ↑/↓ to select a session, ←/→ to switch users, and Tab/Shift+Tab to focus power buttons.
 
 ---
 
