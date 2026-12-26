@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caelestia wallpaper previews</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #111319; color: #eceef4; }
+    body { margin: 0; }
+    main { width: min(96vw, 157vh); margin: 1rem auto; }
+    header, nav { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+    header { justify-content: space-between; }
+    h1 { margin: 0; font-size: clamp(1rem, 2vw, 1.35rem); font-weight: 650; }
+    button, select { font: inherit; color: inherit; background: #20242e; border: 1px solid #51596a; border-radius: .45rem; padding: .5rem .7rem; }
+    button { cursor: pointer; }
+    a { color: #c5d0ff; text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid #c5d0ff; outline-offset: 3px; }
+    figure { margin: 1rem 0 0; }
+    img { display: block; width: 100%; aspect-ratio: 16 / 9; background: #090a0e; }
+    figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: .65rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Caelestia wallpaper previews</h1>
+      <nav aria-label="Wallpaper selection">
+        <button id="previous" type="button">← Previous</button>
+        <select id="wallpaper" aria-label="Wallpaper">
+          <option value="alpenglow">Alpenglow</option>
+          <option value="1qw3r3">Forest Cat</option>
+          <option value="mdjrqy">Amber Moonrise</option>
+          <option value="e8ryek">White Brushstroke</option>
+          <option value="mlrep8">Iridescent Moth</option>
+          <option value="p8o8km">Orange Jungle</option>
+          <option value="p9p1o9">Red Spider Emblem</option>
+          <option value="poo7gj">Volcanic Landscape</option>
+          <option value="w5m6yr">Blue Mosaic</option>
+          <option value="yqw3qd">Dark Spider-Man</option>
+        </select>
+        <button id="next" type="button">Next →</button>
+      </nav>
+    </header>
+    <figure>
+      <img id="preview" src="alpenglow.jpg" width="1920" height="1080" alt="Caelestia login screen with Alpenglow">
+      <figcaption>
+        <span id="status" aria-live="polite">1 / 10 · Alpenglow</span>
+        <a id="full-size" href="alpenglow.jpg">Open full-size preview</a>
+      </figcaption>
+    </figure>
+  </main>
+  <script>
+    const select = document.querySelector('#wallpaper');
+    const preview = document.querySelector('#preview');
+    const status = document.querySelector('#status');
+    const fullSize = document.querySelector('#full-size');
+
+    function showSelected() {
+      const option = select.selectedOptions[0];
+      const path = option.value + '.jpg';
+      preview.alt = 'Caelestia login screen with ' + option.text;
+      preview.src = path;
+      fullSize.href = path;
+      status.textContent = (select.selectedIndex + 1) + ' / ' + select.length + ' · ' + option.text;
+    }
+
+    function step(direction) {
+      select.selectedIndex = (select.selectedIndex + direction + select.length) % select.length;
+      showSelected();
+    }
+
+    select.addEventListener('change', showSelected);
+    document.querySelector('#previous').addEventListener('click', () => step(-1));
+    document.querySelector('#next').addEventListener('click', () => step(1));
+    document.addEventListener('keydown', (event) => {
+      if (event.target === select || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        step(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    showSelected();
+  </script>
+</body>
+</html>
